@@ -13,14 +13,23 @@ class Produk extends Model
     protected $fillable = [
         'bisnis_id',
         'nama_produk',
+        'kategori',
+        'warna',
+        'gambar',
+        'harga',
+        'stok',
         'deskripsi',
         'aktif',
+        'best_seller',
     ];
 
     protected function casts(): array
     {
         return [
+            'harga' => 'decimal:2',
+            'stok' => 'integer',
             'aktif' => 'boolean',
+            'best_seller' => 'boolean',
         ];
     }
 
@@ -32,5 +41,10 @@ class Produk extends Model
     public function komplains(): HasMany
     {
         return $this->hasMany(Komplain::class);
+    }
+
+    public function mutasiBarangs(): HasMany
+    {
+        return $this->hasMany(MutasiBarang::class);
     }
 }

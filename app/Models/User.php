@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'role', 'nomor_wa', 'poin_loyalitas'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -22,22 +22,40 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'poin_loyalitas' => 'integer',
         ];
     }
 
-    // Satu pengguna dapat memiliki banyak bisnis
+    public function isPenjual(): bool
+    {
+        return $this->role === 'penjual';
+    }
+
+    public function isPembeli(): bool
+    {
+        return $this->role === 'pembeli';
+    }
+
     public function bisnis(): HasMany
     {
         return $this->hasMany(Bisnis::class);
     }
 
-    // Satu pengguna dapat membuat banyak balasan
+    public function pembelian(): HasMany
+    {
+        return $this->hasMany(MutasiBarang::class, 'pembeli_id');
+    }
+
+    public function transaksis(): HasMany
+    {
+        return $this->hasMany(Transaksi::class, 'pembeli_id');
+    }
+
     public function balasanKomplain(): HasMany
     {
         return $this->hasMany(BalasanKomplain::class);
     }
 
-    // Satu pengguna dapat memiliki banyak riwayat perubahan status
     public function riwayatKomplain(): HasMany
     {
         return $this->hasMany(RiwayatKomplain::class);

@@ -17,6 +17,7 @@ class Bisnis extends Model
         'slug',
         'jenis_bisnis',
         'alamat',
+        'info_pembayaran_cashless',
     ];
 
     public function user(): BelongsTo
@@ -32,5 +33,25 @@ class Bisnis extends Model
     public function komplains(): HasMany
     {
         return $this->hasMany(Komplain::class);
+    }
+
+    public function pelanggans(): HasMany
+    {
+        return $this->hasMany(Pelanggan::class);
+    }
+
+    public function rekapKomplainBulanan(): HasMany
+    {
+        return $this->hasMany(RekapKomplainBulanan::class);
+    }
+
+    public function mutasiBarangs(): HasMany
+    {
+        return $this->hasMany(MutasiBarang::class);
+    }
+
+    public function transaksis(): HasMany
+    {
+        return $this->hasMany(Transaksi::class);
     }
 }

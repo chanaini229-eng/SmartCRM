@@ -2,76 +2,46 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Bisnis;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
-    // Menampilkan halaman register
     public function formRegister()
     {
         return view('auth.register');
     }
 
-    // Memproses pendaftaran akun dan bisnis
     public function register(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
-            'nama_bisnis' => 'required|string|max:255',
-            'jenis_bisnis' => 'required|string|max:100',
-            'alamat' => 'nullable|string|max:255',
+            'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'unique:users,email'],
+            'nomor_wa' => ['nullable', 'string', 'max:30'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        DB::transaction(function () use ($data) {
+        // Setiap pendaftaran akun otomatis menjadi role pembeli
+        User::create([
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'role' => 'pembeli',
+            'nomor_wa' => $data['nomor_wa'] ?? null,
+            'poin_loyalitas' => 0,
+            'password' => Hash::make($data['password']),
+        ]);
 
-            // Membuat akun pemilik bisnis
-            $user = User::create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'password' => Hash::make($data['password']),
-            ]);
-
-            // Membuat slug bisnis
-            $slugDasar = Str::slug($data['nama_bisnis']);
-            $slug = $slugDasar;
-            $nomor = 1;
-
-            // Memastikan slug tidak sama dengan bisnis lain
-            while (Bisnis::where('slug', $slug)->exists()) {
-                $slug = $slugDasar . '-' . $nomor;
-                $nomor++;
-            }
-
-            // Menyimpan data bisnis
-            Bisnis::create([
-                'user_id' => $user->id,
-                'nama_bisnis' => $data['nama_bisnis'],
-                'slug' => $slug,
-                'jenis_bisnis' => $data['jenis_bisnis'],
-                'alamat' => $data['alamat'] ?? null,
-            ]);
-        });
-
-        // Setelah berhasil daftar, arahkan ke halaman login
         return redirect()->route('login')
-            ->with('success', 'Pendaftaran berhasil! Silakan login menggunakan akun kamu.');
+            ->with('success', 'Pendaftaran berhasil! Silakan masuk menggunakan akun pembeli Anda.');
     }
 
-    // Menampilkan halaman login
     public function formLogin()
     {
         return view('auth.login');
     }
 
-    // Memproses login
     public function login(Request $request)
     {
         $credentials = $request->validate([
@@ -80,14 +50,15 @@ class AuthController extends Controller
         ]);
 
         if (Auth::attempt($credentials)) {
-
-            // Memperbarui session setelah login
             $request->session()->regenerate();
 
-            return redirect()->intended(route('dashboard'));
+            if (Auth::user()->isPenjual()) {
+                return redirect()->intended(route('dashboard'));
+            }
+
+            return redirect()->intended(route('toko.etalase'));
         }
 
-        // Jika login gagal
         return back()
             ->withErrors([
                 'email' => 'Email atau password salah.',
@@ -95,7 +66,6 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
-    // Memproses logout
     public function logout(Request $request)
     {
         Auth::logout();
@@ -103,6 +73,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('toko.etalase');
     }
 }

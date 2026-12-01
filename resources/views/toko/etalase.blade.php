@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ $bisnis->nama_bisnis ?? 'Noura Hijab' }} | Hijab & Modest Fashion</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --rose-header: #D5A6B1;
+            --rose-dark: #BA8492;
+            --rose-soft: #F6ECEF;
+            --maroon: #7A2E3A;
+            --maroon-hover: #62222C;
+            --cream: #FAF6F3;
+            --text-main: #3D2E32;
+            --text-muted: #8C7A7E;
+            --border-soft: #EEDFE3;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #FFFFFF;
+            color: var(--text-main);
+        }
+
+        a { text-decoration: none; }
+
+        /* TOP ANNOUNCEMENT BAR (persis seperti foto Lozy) */
+        .top-announcement {
+            background: #FFFFFF;
+            color: var(--text-muted);
+            font-size: 11px;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            text-align: center;
+            padding: 9px 16px;
+            border-bottom: 1px solid #F3EAEB;
+            font-weight: 500;
+        }
+
+        /* HEADER DUSTY ROSE (persis seperti foto Lozy) */
+        .lozy-header {
+            background: var(--rose-header);
+            color: #FFFFFF;
+            padding: 20px 36px 16px;
+        }
+
+        .lozy-header-top {
+            max-width: 1320px;
+            margin: 0 auto 18px;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+        }
+
+        .lozy-brand {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 6px;
+            color: #FFFFFF;
+            text-transform: uppercase;
+            grid-column: 2;
+            text-align: center;
+        }
+
+        .lozy-icons {
+            grid-column: 3;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 18px;
+        }
+
+        .header-icon-btn {
+            color: #FFFFFF;
+            background: transparent;
+            border: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            position: relative;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .header-icon-btn:hover {
+            opacity: 0.85;
+            color: #FFFFFF;
+        }
+
+        .cart-badge {
+            position: absolute;
+            top: -5px;
+            right: -7px;
+            background: var(--maroon);
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 700;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .lozy-nav {
+            max-width: 1180px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 24px;
+        }
+
+        .lozy-nav a {
+            color: rgba(255, 255, 255, 0.92);
+            font-size: 11.5px;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            padding-bottom: 4px;
+            border-bottom: 1.5px solid transparent;
+            transition: .2s;
+        }
+
+        .lozy-nav a:hover,
+        .lozy-nav a.active {
+            color: #FFFFFF;
+            border-bottom-color: #FFFFFF;
+        }
+
+        /* HERO BANNER (gaya blush rose & cream lembut pada foto) */
+        .hero-banner {
+            background: linear-gradient(125deg, #F5DDE1 0%, #FAF0EE 45%, #E7C9CF 100%);
+            min-height: 410px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            padding: 50px 24px;
+        }
+
+        .hero-banner::before {
+            content: "";
+            position: absolute;
+            left: -80px;
+            bottom: -100px;
+            width: 380px;
+            height: 380px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+        }
+
+        .hero-inner {
+            max-width: 900px;
+            margin: 0 auto;
+            width: 100%;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(34px, 4.2vw, 54px);
+            font-weight: 700;
+            color: var(--maroon);
+            line-height: 1.08;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .hero-subtitle {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            font-size: 22px;
+            color: #6B444B;
+            margin-bottom: 24px;
+        }
+
+        .btn-maroon {
+            background: var(--maroon);
+            color: #FFFFFF;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 1.2px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: .2s;
+            cursor: pointer;
+        }
+
+        .btn-maroon:hover {
+            background: var(--maroon-hover);
+            color: #FFFFFF;
+        }
+
+        .btn-outline-maroon {
+            background: transparent;
+            color: var(--maroon);
+            border: 1.5px solid var(--maroon);
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: .2s;
+        }
+
+        .btn-outline-maroon:hover {
+            background: var(--maroon);
+            color: #FFFFFF;
+        }
+
+        /* KATALOG PRODUK HIJAB */
+        .catalog-section {
+            max-width: 1260px;
+            margin: 0 auto;
+            padding: 52px 24px;
+        }
+
+        .section-heading {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-main);
+            text-align: center;
+            margin-bottom: 6px;
+        }
+
+        .product-card {
+            background: #FFFFFF;
+            border: 1px solid var(--border-soft);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: .25s;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 18px 36px rgba(122, 46, 58, 0.08);
+        }
+
+        .product-preview {
+            height: 200px;
+            background: linear-gradient(145deg, #F6ECEF 0%, #EAD6DC 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            padding: 20px;
+        }
+
+        .product-tag {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            background: var(--maroon);
+            color: #FFFFFF;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .product-body {
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .loyalty-banner {
+            background: var(--cream);
+            border-top: 1px solid var(--border-soft);
+            border-bottom: 1px solid var(--border-soft);
+            padding: 48px 24px;
+        }
+
+        footer {
+            background: var(--rose-header);
+            color: #FFFFFF;
+            padding: 28px 24px;
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner { grid-template-columns: 1fr; text-align: center; }
+            .lozy-header-top { grid-template-columns: auto 1fr; }
+            .lozy-brand { grid-column: 1; font-size: 24px; letter-spacing: 3px; text-align: left; }
+            .lozy-icons { grid-column: 2; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- TOP ANNOUNCEMENT -->
+<div class="top-announcement">
+    EXCLUSIVE LOYALTY REWARD &nbsp;|&nbsp; DAPATKAN POIN SETIAP PEMBELIAN HIJAB FAVORITMU
+</div>
+
+<!-- HEADER DUSTY ROSE -->
+<header class="lozy-header">
+    <div class="lozy-header-top">
+        <div class="d-none d-md-block" style="font-size: 11px; letter-spacing: 1px; opacity: 0.9;">
+            {{ $bisnis->alamat ?? 'Modest Fashion Store' }}
+        </div>
+
+        <a href="{{ route('toko.etalase') }}" class="lozy-brand">
+            {{ $bisnis->nama_bisnis ?? 'NOURA' }}
+        </a>
+
+        <div class="lozy-icons">
+            @auth
+                @if(auth()->user()->isPenjual())
+                    <a href="{{ route('dashboard') }}" class="header-icon-btn">
+                        <span>Dashboard Penjual</span>
+                    </a>
+                @else
+                    <a href="{{ route('pembeli.pesanan') }}" class="header-icon-btn" title="Akun & Pesanan Saya">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="19" height="19">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                            <circle cx="12" cy="7" r="4"></circle>
+                        </svg>
+                        <span class="d-none d-sm-inline">{{ auth()->user()->name }} ({{ auth()->user()->poin_loyalitas }} Poin)</span>
+                    </a>
+                @endif
+                <form action="{{ route('logout') }}" method="POST" style="margin: 0;">
+                    @csrf
+                    <button type="submit" class="header-icon-btn" style="font-size: 11px; opacity: 0.9;">Keluar</button>
+                </form>
+            @else
+                <a href="{{ route('login') }}" class="header-icon-btn" title="Masuk">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="19" height="19">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="12" cy="7" r="4"></circle>
+                    </svg>
+                    <span class="d-none d-sm-inline">Masuk</span>
+                </a>
+            @endauth
+
+            <button type="button" class="header-icon-btn" data-bs-toggle="modal" data-bs-target="#modalKeranjang" title="Tas Belanja">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="20" height="20">
+                    <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                    <line x1="3" y1="6" x2="21" y2="6"></line>
+                    <path d="M16 10a4 4 0 0 1-8 0"></path>
+                </svg>
+                @if($totalItemKeranjang > 0)
+                    <span class="cart-badge">{{ $totalItemKeranjang }}</span>
+                @endif
+            </button>
+        </div>
+    </div>
+
+    <nav class="lozy-nav">
+        <a href="{{ route('toko.etalase', ['kategori' => 'Semua']) }}" class="{{ $kategori === 'Semua' ? 'active' : '' }}">Semua</a>
+        <a href="{{ route('toko.etalase', ['kategori' => 'Best Seller']) }}" class="{{ $kategori === 'Best Seller' ? 'active' : '' }}">Best Seller</a>
+        <a href="{{ route('toko.etalase', ['kategori' => 'Syari']) }}" class="{{ $kategori === 'Syari' ? 'active' : '' }}">Syari</a>
+        <a href="{{ route('toko.etalase', ['kategori' => 'Pashmina']) }}" class="{{ $kategori === 'Pashmina' ? 'active' : '' }}">Pashmina</a>
+    </nav>
+</header>
+
+<!-- HERO BANNER -->
+<section class="hero-banner">
+    <div class="hero-inner">
+        <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--maroon); font-weight: 700; margin-bottom: 8px;">
+            New Collection
+        </div>
+        <h1 class="hero-title">{{ strtoupper($bisnis->nama_bisnis ?? 'NOURA') }} COLLECTION</h1>
+        <div class="hero-subtitle">Crafted Beauty, Simple Grace</div>
+        <div class="d-flex flex-wrap gap-3 justify-content-center">
+            <a href="#katalog" class="btn-maroon">Belanja Sekarang</a>
+        </div>
+    </div>
+</section>
+
+<!-- NOTIFIKASI -->
+<div class="container mt-4" style="max-width: 1260px;">
+    @if(session('success'))
+        <div class="alert alert-success border-0 rounded-3 shadow-sm py-3 px-4">
+            {{ session('success') }}
+        </div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-danger border-0 rounded-3 shadow-sm py-3 px-4">
+            {{ session('error') }}
+        </div>
+    @endif
+</div>
+
+<!-- KATALOG PRODUK HIJAB -->
+<section class="catalog-section" id="katalog">
+    <h2 class="section-heading">Koleksi {{ $kategori === 'Semua' ? 'Terbaru' : $kategori }}</h2>
+    <p class="text-center mb-4" style="font-size: 13px; color: var(--text-muted);">
+        Pilihan bahan premium yang lembut, ringan, dan nyaman dikenakan sepanjang hari
+    </p>
+
+    <form method="GET" action="{{ route('toko.etalase') }}" class="d-flex justify-content-center mb-5">
+        <input type="hidden" name="kategori" value="{{ $kategori }}">
+        <div class="input-group" style="max-width: 420px;">
+            <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="Cari nama hijab atau warna..." style="border-color: var(--border-soft);">
+            <button class="btn-maroon" type="submit" style="border-radius: 0 8px 8px 0;">Cari</button>
+        </div>
+    </form>
+
+    <div class="row g-4">
+        @forelse($produks as $produk)
+            <div class="col-6 col-md-4 col-lg-3">
+                <div class="product-card">
+                    <div class="product-preview" style="padding: {{ $produk->gambar ? '0' : '20px' }};">
+                        @if($produk->best_seller)
+                            <span class="product-tag" style="z-index: 2;">Best Seller</span>
+                        @else
+                            <span class="product-tag" style="z-index: 2; background: rgba(255,255,255,0.92); color: var(--text-main);">{{ $produk->kategori }}</span>
+                        @endif
+
+                        @if($produk->gambar)
+                            <img src="{{ asset($produk->gambar) }}" alt="{{ $produk->nama_produk }}" style="width: 100%; height: 100%; object-fit: cover;">
+                        @else
+                            <div style="font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--maroon); text-align: center;">
+                                {{ $produk->nama_produk }}
+                            </div>
+                            @if($produk->warna)
+                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; letter-spacing: 0.5px;">
+                                    Warna: {{ $produk->warna }}
+                                </div>
+                            @endif
+                        @endif
+                    </div>
+
+                    <div class="product-body">
+                        <div>
+                            <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
+                                {{ $produk->nama_produk }}
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-muted); margin: 4px 0 10px;">
+                                {{ \Illuminate\Support\Str::limit($produk->deskripsi ?? 'Hijab bahan premium nyaman dipakai.', 55) }}
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span style="font-size: 15px; font-weight: 800; color: var(--maroon);">
+                                    Rp {{ number_format($produk->harga, 0, ',', '.') }}
+                                </span>
+                                <span style="font-size: 11px; font-weight: 600; color: {{ $produk->stok > 0 ? '#15803D' : '#B91C1C' }};">
+                                    {{ $produk->stok > 0 ? 'Stok: ' . $produk->stok : 'Habis' }}
+                                </span>
+                            </div>
+
+                            <form action="{{ route('toko.keranjang.tambah', $produk->id) }}" method="POST">
+                                @csrf
+                                <button type="submit"
+                                        class="btn-maroon w-100 justify-content-center"
+                                        style="padding: 10px; font-size: 11px;"
+                                        {{ $produk->stok < 1 ? 'disabled' : '' }}>
+                                    {{ $produk->stok > 0 ? '+ Tas Belanja' : 'Stok Habis' }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @empty
+            <div class="col-12 text-center py-5 text-muted">
+                Belum ada produk hijab yang tersedia pada kategori ini.
+            </div>
+        @endforelse
+    </div>
+</section>
+
+<!-- SECTION LOYALTY REWARDS -->
+<section class="loyalty-banner">
+    <div class="container text-center" style="max-width: 720px;">
+        <div style="font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--maroon); font-weight: 700; margin-bottom: 8px;">
+            Loyalty Program
+        </div>
+        <h2 class="section-heading">Kumpulkan Poin di Setiap Pembelian</h2>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.7; margin-bottom: 24px;">
+            Setiap pembelanjaan koleksi hijab favorit di toko kami akan memberikan poin loyalitas yang tercatat langsung di akun Anda.
+        </p>
+        <div class="d-flex justify-content-center gap-3 flex-wrap">
+            @guest
+                <a href="{{ route('register') }}" class="btn-maroon">Daftar Member Pembeli</a>
+            @else
+                @if(auth()->user()->isPembeli())
+                    <a href="{{ route('pembeli.pesanan') }}" class="btn-maroon">Lihat Poin & Pesanan Saya</a>
+                @endif
+            @endguest
+        </div>
+    </div>
+</section>
+
+<footer>
+    © {{ date('Y') }} {{ $bisnis->nama_bisnis ?? 'Noura Hijab' }} · Crafted Beauty, Simple Grace
+</footer>
+
+<!-- MODAL TAS BELANJA / CHECKOUT -->
+<div class="modal fade" id="modalKeranjang" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0">
+            <div class="modal-header border-bottom">
+                <h5 class="modal-title fw-bold" style="font-family: 'Cormorant Garamond', serif; font-size: 24px; color: var(--maroon);">
+                    Tas Belanja Anda
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body p-4">
+                @if(!empty($keranjang))
+                    <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom">
+                        <label class="d-flex align-items-center gap-2 fw-bold" style="font-size: 12.5px; cursor: pointer; color: var(--maroon);">
+                            <input type="checkbox" id="pilihSemua" class="form-check-input mt-0" checked onchange="toggleSemuaItem(this.checked)">
+                            <span>Pilih Semua Barang</span>
+                        </label>
+                        <small class="text-muted" id="labelJumlahTerpilih">{{ count($keranjang) }} produk dipilih</small>
+                    </div>
+                @endif
+
+                @php $grandTotal = 0; @endphp
+                @forelse($keranjang as $item)
+                    @php
+                        $subtotal = $item['harga'] * $item['jumlah'];
+                        $grandTotal += $subtotal;
+                    @endphp
+                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
+                        <div class="d-flex align-items-center gap-3">
+                            <input type="checkbox"
+                                   form="formCheckout"
+                                   name="item_dipilih[]"
+                                   value="{{ $item['id'] }}"
+                                   data-subtotal="{{ $subtotal }}"
+                                   class="form-check-input mt-0 checkbox-item-keranjang"
+                                   checked
+                                   onchange="hitungTotalTerpilih()"
+                                   style="cursor: pointer;">
+                            <div>
+                                <div class="fw-bold" style="font-size: 14px;">{{ $item['nama'] }}</div>
+                                <small class="text-muted">
+                                    {{ $item['jumlah'] }} pcs × Rp {{ number_format($item['harga'], 0, ',', '.') }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3 flex-shrink-0">
+                            <span class="fw-bold" style="color: var(--maroon); font-size: 13px;">
+                                Rp {{ number_format($subtotal, 0, ',', '.') }}
+                            </span>
+                            <form action="{{ route('toko.keranjang.hapus', $item['id']) }}" method="POST">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm btn-outline-danger rounded-3">Hapus</button>
+                            </form>
+                        </div>
+                    </div>
+                @empty
+                    <div class="text-center py-4 text-muted" style="font-size: 13px;">
+                        Tas belanja Anda masih kosong.
+                    </div>
+                @endforelse
+
+                @if(!empty($keranjang))
+                    <div class="d-flex justify-content-between align-items-center mt-3 pt-2">
+                        <span class="fw-bold">Total Pembayaran</span>
+                        <span class="fw-bold fs-5" id="tampilanTotalBayar" style="color: var(--maroon);">
+                            Rp {{ number_format($grandTotal, 0, ',', '.') }}
+                        </span>
+                    </div>
+                @endif
+            </div>
+
+            @if(!empty($keranjang))
+                <div class="modal-footer border-0 pt-0 px-4 pb-4 d-block">
+                    @auth
+                        <form id="formCheckout" action="{{ route('toko.checkout') }}" method="POST" class="w-100">
+                            @csrf
+
+                            <div class="mb-3 p-3 rounded-3" style="background: var(--cream); border: 1px solid var(--border-soft);">
+                                <label class="fw-bold d-block mb-2" style="font-size: 12px; color: var(--text-main);">
+                                    Pilih Metode Pembayaran
+                                </label>
+
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border w-100" style="cursor: pointer; font-size: 12.5px;">
+                                            <input type="radio" name="metode_pembayaran" value="Cash" checked onchange="togglePembayaran('Cash')">
+                                            <span class="fw-bold">Cash (Tunai)</span>
+                                        </label>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="d-flex align-items-center gap-2 p-2 bg-white rounded-3 border w-100" style="cursor: pointer; font-size: 12.5px;">
+                                            <input type="radio" name="metode_pembayaran" value="Cashless" onchange="togglePembayaran('Cashless')">
+                                            <span class="fw-bold">Cashless</span>
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <div id="opsiCash">
+                                    <select name="detail_pembayaran" id="selectCash" class="form-select form-select-sm">
+                                        <option value="Tunai di Toko">Tunai langsung di Toko</option>
+                                        <option value="COD (Bayar di Tempat)">COD (Bayar di Tempat)</option>
+                                    </select>
+                                </div>
+
+                                <div id="opsiCashless" style="display: none;">
+                                    <select id="selectCashless" class="form-select form-select-sm mb-2" disabled>
+                                        <option value="QRIS">QRIS</option>
+                                        <option value="Transfer Bank">Transfer Bank</option>
+                                        <option value="E-Wallet (GoPay / OVO / Dana / ShopeePay)">E-Wallet (GoPay / OVO / Dana)</option>
+                                    </select>
+                                    @if($bisnis && $bisnis->info_pembayaran_cashless)
+                                        <div class="p-2 bg-white rounded-2 border" style="font-size: 11px; color: var(--maroon);">
+                                            <strong>Info Pembayaran:</strong> {{ $bisnis->info_pembayaran_cashless }}
+                                        </div>
+                                    @endif
+                                </div>
+                            </div>
+
+                            <button type="submit" id="btnSubmitCheckout" class="btn-maroon w-100 justify-content-center">
+                                Checkout ({{ count($keranjang) }} produk) & Cetak Struk
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-maroon w-100 justify-content-center">
+                            Masuk untuk Checkout
+                        </a>
+                    @endauth
+                </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    function toggleSemuaItem(checked) {
+        document.querySelectorAll('.checkbox-item-keranjang').forEach((cb) => {
+            cb.checked = checked;
+        });
+        hitungTotalTerpilih();
+    }
+
+    function hitungTotalTerpilih() {
+        const checkboxes = document.querySelectorAll('.checkbox-item-keranjang');
+        let total = 0;
+        let countTerpilih = 0;
+
+        checkboxes.forEach((cb) => {
+            if (cb.checked) {
+                total += parseFloat(cb.dataset.subtotal || 0);
+                countTerpilih++;
+            }
+        });
+
+        const pilihSemua = document.getElementById('pilihSemua');
+        if (pilihSemua) {
+            pilihSemua.checked = checkboxes.length > 0 && countTerpilih === checkboxes.length;
+        }
+
+        const labelJumlah = document.getElementById('labelJumlahTerpilih');
+        if (labelJumlah) {
+            labelJumlah.innerText = countTerpilih + ' produk dipilih';
+        }
+
+        const tampilanTotal = document.getElementById('tampilanTotalBayar');
+        if (tampilanTotal) {
+            tampilanTotal.innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
+        }
+
+        const btn = document.getElementById('btnSubmitCheckout');
+        if (btn) {
+            if (countTerpilih === 0) {
+                btn.disabled = true;
+                btn.style.opacity = '0.55';
+                btn.innerText = 'Pilih minimal 1 barang untuk checkout';
+            } else {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+                btn.innerText = 'Checkout (' + countTerpilih + ' produk) & Cetak Struk';
+            }
+        }
+    }
+
+    function togglePembayaran(metode) {
+        const cashBox = document.getElementById('opsiCash');
+        const cashlessBox = document.getElementById('opsiCashless');
+        const selCash = document.getElementById('selectCash');
+        const selCashless = document.getElementById('selectCashless');
+
+        if (metode === 'Cashless') {
+            cashBox.style.display = 'none';
+            cashlessBox.style.display = 'block';
+            selCash.removeAttribute('name');
+            selCash.disabled = true;
+            selCashless.setAttribute('name', 'detail_pembayaran');
+            selCashless.disabled = false;
+        } else {
+            cashBox.style.display = 'block';
+            cashlessBox.style.display = 'none';
+            selCashless.removeAttribute('name');
+            selCashless.disabled = true;
+            selCash.setAttribute('name', 'detail_pembayaran');
+            selCash.disabled = false;
+        }
+    }
+</script>
+</body>
+</html>

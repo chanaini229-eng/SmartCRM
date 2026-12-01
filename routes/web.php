@@ -1,89 +1,85 @@
 <?php
 
+namespace App\Http\Controllers;
+
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\KomplainController;
-use App\Http\Controllers\DashboardKomplainController;
+use App\Http\Controllers\PelangganController;
+use App\Http\Controllers\MutasiBarangController;
+use App\Http\Controllers\TokoPembeliController;
+use App\Http\Controllers\PengaturanTokoController;
 
-// Halaman utama
-Route::get('/', function () {
-    return redirect()->route('login');
-});
+// Halaman utama -> Etalase Toko Hijab (gaya Lozy)
+Route::get('/', [TokoPembeliController::class, 'etalase'])
+    ->name('toko.etalase');
+
+// Keranjang Belanja (Publik & Pembeli)
+Route::post('/keranjang/tambah/{id}', [TokoPembeliController::class, 'tambahKeranjang'])
+    ->name('toko.keranjang.tambah');
+
+Route::delete('/keranjang/hapus/{id}', [TokoPembeliController::class, 'hapusKeranjang'])
+    ->name('toko.keranjang.hapus');
 
 // Route untuk pengguna yang belum login
 Route::middleware('guest')->group(function () {
-
-    Route::get('/register', [AuthController::class, 'formRegister'])
-        ->name('register');
-
-    Route::post('/register', [AuthController::class, 'register'])
-        ->name('register.store');
-
-    Route::get('/login', [AuthController::class, 'formLogin'])
-        ->name('login');
-
-    Route::post('/login', [AuthController::class, 'login'])
-        ->name('login.store');
-
+    Route::get('/register', [AuthController::class, 'formRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.store');
+    Route::get('/login', [AuthController::class, 'formLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.store');
 });
 
-// Route untuk pemilik bisnis yang sudah login
+// Route Logout, Checkout & Struk (semua user login)
 Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
-    // Logout
-    Route::post('/logout', [AuthController::class, 'logout'])
-        ->name('logout');
+    Route::post('/checkout', [TokoPembeliController::class, 'checkout'])->name('toko.checkout');
+    Route::get('/struk/{kode}', [TokoPembeliController::class, 'struk'])->name('pembeli.struk');
+    Route::get('/pesanan-saya', [TokoPembeliController::class, 'pesanan'])
+        ->middleware('role:pembeli')
+        ->name('pembeli.pesanan');
+});
 
-    // Dashboard utama
+// Route khusus PENJUAL / ADMIN (Pemilik Toko Hijab)
+Route::middleware(['auth', 'role:penjual'])->group(function () {
+
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
-    // Daftar komplain
-    Route::get('/dashboard/komplain', [DashboardKomplainController::class, 'index'])
-        ->name('dashboard.komplain');
+    // Barang Masuk, Barang Keluar (Otomatis), Laporan & Grafik Penjualan
+    Route::get('/barang-masuk', [MutasiBarangController::class, 'barangMasuk'])
+        ->name('mutasi.masuk');
 
-    // Detail komplain
-    Route::get('/dashboard/komplain/{id}', [DashboardKomplainController::class, 'show'])
-        ->name('dashboard.komplain.show');
+    Route::get('/barang-keluar', [MutasiBarangController::class, 'barangKeluar'])
+        ->name('mutasi.keluar');
 
-    // Memperbarui status komplain
-    Route::patch('/dashboard/komplain/{id}/status', [DashboardKomplainController::class, 'updateStatus'])
-        ->name('dashboard.komplain.status');
+    Route::get('/laporan-barang', [MutasiBarangController::class, 'laporan'])
+        ->name('mutasi.laporan');
 
-    // Mengirim balasan kepada pelanggan
-    Route::post('/dashboard/komplain/{id}/balasan', [DashboardKomplainController::class, 'storeBalasan'])
-        ->name('dashboard.komplain.balasan');
+    Route::get('/grafik-penjualan', [MutasiBarangController::class, 'grafikPenjualan'])
+        ->name('penjualan.grafik');
 
-    // CRUD produk
+    Route::delete('/mutasi-barang/{id}', [MutasiBarangController::class, 'destroy'])
+        ->name('mutasi.destroy');
+
+    // CRUD produk hijab
     Route::resource('produk', ProdukController::class)->except(['show']);
 
+    // Pelanggan terdaftar
+    Route::get('/pelanggan', [PelangganController::class, 'index'])
+        ->name('pelanggan.index');
+
+    // Kelola Nama & Profil Toko
+    Route::get('/pengaturan-toko', [PengaturanTokoController::class, 'edit'])
+        ->name('toko.pengaturan');
+    Route::put('/pengaturan-toko', [PengaturanTokoController::class, 'update'])
+        ->name('toko.pengaturan.update');
 });
 
-// Route publik untuk pelanggan
-
-// Form komentar pelanggan
-Route::get('/toko/{slug}/komentar', [KomplainController::class, 'form'])
-    ->name('komplain.form');
-
-// Menyimpan komentar pelanggan
-Route::post('/toko/{slug}/komentar', [KomplainController::class, 'store'])
-    ->name('komplain.store');
-
-// Halaman percakapan pelanggan menggunakan token rahasia
-Route::get('/percakapan/{token}', [KomplainController::class, 'percakapan'])
-    ->name('komplain.percakapan');
-
-// Halaman toko publik
+// Halaman toko publik (per slug)
 Route::get('/toko/{slug}', function ($slug) {
-
     $bisnis = \App\Models\Bisnis::where('slug', $slug)->firstOrFail();
-
-    $produks = $bisnis->produks()
-        ->where('aktif', true)
-        ->get();
-
+    $produks = $bisnis->produks()->where('aktif', true)->get();
     return view('toko.show', compact('bisnis', 'produks'));
-
 })->name('toko.show');

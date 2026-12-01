@@ -1,702 +1,128 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Produk | Komena</title>
-
+    <title>Tambah Produk Hijab | Komena</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-
-    <style>
-        :root {
-            --purple: #9674C8;
-            --purple-dark: #7453A7;
-            --purple-soft: #EDE4FA;
-            --pink: #F8DDE5;
-            --text: #41384F;
-            --muted: #968CA2;
-            --border: #F0EAF5;
-        }
-
-        * {
-            box-sizing: border-box;
-        }
-
-        body {
-            margin: 0;
-            background: #F8F5FC;
-            color: var(--text);
-            font-family: 'DM Sans', sans-serif;
-        }
-
-        a {
-            text-decoration: none;
-        }
-
-        /* SIDEBAR */
-        .sidebar {
-            width: 235px;
-            min-height: 100vh;
-            position: fixed;
-            top: 0;
-            left: 0;
-            background: linear-gradient(180deg, #DCCCF5, #CBB7E9);
-            padding: 28px 18px;
-            display: flex;
-            flex-direction: column;
-            z-index: 100;
-        }
-
-        .brand {
-            display: flex;
-            align-items: center;
-            gap: 11px;
-            padding: 0 10px;
-            margin-bottom: 45px;
-            color: var(--text);
-            font-family: 'Nunito', sans-serif;
-            font-size: 25px;
-            font-weight: 900;
-        }
-
-        .brand-icon {
-            width: 42px;
-            height: 42px;
-            background: white;
-            border-radius: 15px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            font-size: 23px;
-            box-shadow: 0 5px 15px rgba(91, 65, 130, .12);
-        }
-
-        .sidebar-label {
-            padding: 0 12px;
-            margin-bottom: 12px;
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 1.5px;
-            color: #80699F;
-            text-transform: uppercase;
-        }
-
-        .side-link {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding: 13px 14px;
-            margin-bottom: 7px;
-            border-radius: 14px;
-            color: #65577C;
-            font-size: 13px;
-            font-weight: 700;
-            transition: .2s;
-        }
-
-        .side-link:hover,
-        .side-link.active {
-            background: rgba(255,255,255,.85);
-            color: var(--purple-dark);
-            box-shadow: 0 5px 15px rgba(91,65,130,.08);
-        }
-
-        .side-icon {
-            width: 23px;
-            text-align: center;
-            font-size: 17px;
-        }
-
-        .sidebar-bottom {
-            margin-top: auto;
-        }
-
-        .help-card {
-            background: rgba(255,255,255,.45);
-            border-radius: 17px;
-            padding: 17px;
-            text-align: center;
-        }
-
-        .help-icon {
-            font-size: 27px;
-            margin-bottom: 8px;
-        }
-
-        .help-card p {
-            font-size: 11px;
-            color: #6D5B83;
-            margin: 0;
-            line-height: 1.6;
-        }
-
-        .logout-button {
-            border: none;
-            background: #FCE6EC;
-            color: #A65D73;
-            padding: 12px 14px;
-            border-radius: 13px;
-            width: 100%;
-            text-align: left;
-            font-size: 12px;
-            font-weight: 800;
-        }
-
-        .logout-button:hover {
-            background: #F7D5E0;
-        }
-
-        /* MAIN */
-        .main-content {
-            margin-left: 235px;
-            padding: 30px 38px 50px;
-            min-height: 100vh;
-        }
-
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 35px;
-        }
-
-        .topbar h1 {
-            font-family: 'Nunito', sans-serif;
-            font-size: 27px;
-            font-weight: 900;
-            margin: 0;
-        }
-
-        .topbar p {
-            font-size: 12px;
-            color: var(--muted);
-            margin: 4px 0 0;
-        }
-
-        .profile {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: white;
-            border: 1px solid var(--border);
-            padding: 8px 14px;
-            border-radius: 30px;
-            font-size: 12px;
-            font-weight: 700;
-        }
-
-        .profile-icon {
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background: var(--purple-soft);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        /* INTRO */
-        .page-intro {
-            background: linear-gradient(110deg, #E8DDF8, #F9DFE7);
-            border-radius: 23px;
-            padding: 27px 32px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 20px;
-            overflow: hidden;
-        }
-
-        .intro-label {
-            color: var(--purple-dark);
-            font-size: 10px;
-            font-weight: 800;
-            letter-spacing: 2px;
-            text-transform: uppercase;
-            margin-bottom: 10px;
-        }
-
-        .page-intro h2 {
-            font-family: 'Nunito', sans-serif;
-            font-weight: 900;
-            font-size: 28px;
-            margin-bottom: 8px;
-        }
-
-        .page-intro p {
-            color: #756580;
-            font-size: 13px;
-            margin: 0;
-            line-height: 1.7;
-        }
-
-        .intro-decoration {
-            font-size: 65px;
-            opacity: .8;
-            transform: rotate(-10deg);
-        }
-
-        /* FORM CARD */
-        .form-card {
-            background: white;
-            border: 1px solid var(--border);
-            border-radius: 22px;
-            padding: 30px;
-            max-width: 850px;
-            margin: 0 auto;
-            box-shadow: 0 8px 25px rgba(91,65,130,.035);
-        }
-
-        .form-heading {
-            display: flex;
-            align-items: center;
-            gap: 13px;
-            padding-bottom: 22px;
-            margin-bottom: 25px;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .form-heading-icon {
-            width: 48px;
-            height: 48px;
-            background: var(--purple-soft);
-            border-radius: 15px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 23px;
-        }
-
-        .form-heading h4 {
-            font-family: 'Nunito', sans-serif;
-            font-weight: 900;
-            font-size: 19px;
-            margin: 0 0 4px;
-        }
-
-        .form-heading p {
-            color: var(--muted);
-            font-size: 11px;
-            margin: 0;
-        }
-
-        .form-label {
-            color: #5D506D;
-            font-size: 12px;
-            font-weight: 800;
-            margin-bottom: 9px;
-        }
-
-        .required {
-            color: #D77C94;
-        }
-
-        .form-control,
-        .form-select {
-            border: 1px solid #E9E1F0;
-            border-radius: 12px;
-            padding: 12px 14px;
-            font-size: 12px;
-            color: var(--text);
-            background-color: #FDFBFF;
-            box-shadow: none !important;
-        }
-
-        .form-control:focus,
-        .form-select:focus {
-            border-color: var(--purple);
-            background: white;
-        }
-
-        .form-control::placeholder {
-            color: #B5ACBF;
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 120px;
-        }
-
-        .form-hint {
-            color: var(--muted);
-            font-size: 10px;
-            margin-top: 7px;
-        }
-
-        .form-section {
-            margin-bottom: 23px;
-        }
-
-        .status-info {
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            padding: 13px 15px;
-            background: #F8F4FC;
-            border-radius: 12px;
-            margin-top: 12px;
-        }
-
-        .status-info span {
-            font-size: 17px;
-        }
-
-        .status-info p {
-            color: #817493;
-            font-size: 10px;
-            line-height: 1.6;
-            margin: 0;
-        }
-
-        .alert {
-            border: none;
-            border-radius: 13px;
-            font-size: 12px;
-        }
-
-        .alert-danger {
-            background: #FCE6EC;
-            color: #A65D73;
-        }
-
-        .form-actions {
-            display: flex;
-            justify-content: flex-end;
-            gap: 10px;
-            padding-top: 22px;
-            margin-top: 25px;
-            border-top: 1px solid var(--border);
-        }
-
-        .btn-save {
-            border: none;
-            background: var(--purple);
-            color: white;
-            padding: 12px 20px;
-            border-radius: 11px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .btn-save:hover {
-            background: var(--purple-dark);
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        .btn-cancel {
-            background: #F2EDF8;
-            color: #7453A7;
-            padding: 12px 20px;
-            border-radius: 11px;
-            font-size: 12px;
-            font-weight: 800;
-            transition: .2s;
-        }
-
-        .btn-cancel:hover {
-            background: #E8DDF8;
-            color: #7453A7;
-        }
-
-        footer {
-            text-align: center;
-            padding: 30px 0 0;
-            color: #AAA0B5;
-            font-size: 10px;
-        }
-
-        @media (max-width: 900px) {
-            .sidebar {
-                width: 75px;
-                padding: 25px 10px;
-            }
-
-            .brand {
-                justify-content: center;
-                padding: 0;
-                font-size: 0;
-                margin-bottom: 40px;
-            }
-
-            .brand-icon {
-                flex-shrink: 0;
-            }
-
-            .sidebar-label,
-            .side-text,
-            .help-card {
-                display: none;
-            }
-
-            .side-link {
-                justify-content: center;
-                padding: 14px 5px;
-            }
-
-            .side-icon {
-                font-size: 20px;
-            }
-
-            .main-content {
-                margin-left: 75px;
-                padding: 25px 20px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .main-content {
-                padding: 20px 13px;
-            }
-
-            .topbar h1 {
-                font-size: 22px;
-            }
-
-            .profile {
-                padding: 7px;
-            }
-
-            .profile-name {
-                display: none;
-            }
-
-            .page-intro {
-                padding: 22px;
-            }
-
-            .page-intro h2 {
-                font-size: 23px;
-            }
-
-            .intro-decoration {
-                font-size: 43px;
-            }
-
-            .form-card {
-                padding: 20px 16px;
-            }
-
-            .form-actions {
-                flex-direction: column-reverse;
-            }
-
-            .btn-save,
-            .btn-cancel {
-                width: 100%;
-                text-align: center;
-            }
-        }
-    </style>
+    @include('layouts.partials.theme')
 </head>
-
 <body>
 
-<!-- SIDEBAR -->
-<aside class="sidebar">
+<div class="app-shell">
+    @include('layouts.partials.sidebar')
 
-    <a href="{{ route('dashboard') }}" class="brand">
-        <span class="brand-icon">🌸</span>
-        Komena
-    </a>
-
-    <div class="sidebar-label">Menu utama</div>
-
-    <a href="{{ route('dashboard') }}" class="side-link">
-        <span class="side-icon">🏠</span>
-        <span class="side-text">Dashboard</span>
-    </a>
-
-    <a href="{{ route('produk.index') }}" class="side-link active">
-        <span class="side-icon">🛍️</span>
-        <span class="side-text">Produk</span>
-    </a>
-
-    <a href="{{ route('dashboard.komplain') }}" class="side-link">
-        <span class="side-icon">💬</span>
-        <span class="side-text">Komentar</span>
-    </a>
-
-    <div class="sidebar-bottom">
-
-        <div class="help-card mb-3">
-            <div class="help-icon">💜</div>
-            <p>Dengar. Pahami. Tumbuh.</p>
-        </div>
-
-        <form action="{{ route('logout') }}" method="POST">
-            @csrf
-            <button type="submit" class="logout-button">
-                <span class="side-icon">↪</span>
-                <span class="side-text">Keluar</span>
-            </button>
-        </form>
-
-    </div>
-
-</aside>
-
-<!-- MAIN CONTENT -->
-<main class="main-content">
-
-    <!-- TOPBAR -->
-    <div class="topbar">
-        <div>
-            <h1>Tambah Produk ✨</h1>
-            <p>Tambahkan produk baru ke dalam daftar bisnismu.</p>
-        </div>
-
-        <div class="profile">
-            <span class="profile-icon">🌷</span>
-            <span class="profile-name">{{ auth()->user()->name }}</span>
-        </div>
-    </div>
-
-    <!-- INTRO -->
-    <section class="page-intro">
-        <div>
-            <div class="intro-label">New product</div>
-
-            <h2>Produk baru, semangat baru! 🌷</h2>
-
-            <p>
-                Lengkapi informasi produk agar pelanggan
-                dapat memilih produk yang sesuai saat memberikan masukan.
-            </p>
-        </div>
-
-        <div class="intro-decoration">🎁</div>
-    </section>
-
-    <!-- FORM -->
-    <section class="form-card">
-
-        <div class="form-heading">
-            <div class="form-heading-icon">🛍️</div>
-
+    <main class="main-area">
+        <header class="topbar">
             <div>
-                <h4>Informasi Produk</h4>
-                <p>Isi detail produk yang ingin kamu tambahkan.</p>
+                <h1 class="page-title">Tambah Produk Hijab</h1>
+                <div class="page-subtitle">Tambahkan koleksi hijab baru beserta foto, kategori, harga, dan stok ke etalase toko Anda</div>
             </div>
-        </div>
+            <a href="{{ route('produk.index') }}" class="btn-soft">← Kembali ke Kelola Produk</a>
+        </header>
 
-        <!-- VALIDATION ERROR -->
         @if ($errors->any())
-            <div class="alert alert-danger mb-4">
-                <strong>Oops! Ada data yang perlu diperbaiki.</strong>
-
-                <ul class="mb-0 mt-2">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <div class="alert alert-danger border-0 rounded-3 shadow-sm py-3 px-4 mb-4">
+                <ul class="mb-0 ps-3">@foreach ($errors->all() as $error)<li>{{ $error }}</li>@endforeach</ul>
             </div>
         @endif
 
-        <form action="{{ route('produk.store') }}" method="POST">
-            @csrf
+        <div class="clean-card" style="max-width: 780px;">
+            <form action="{{ route('produk.store') }}" method="POST" enctype="multipart/form-data">
+                @csrf
 
-            <!-- NAMA PRODUK -->
-            <div class="form-section">
-                <label for="nama_produk" class="form-label">
-                    Nama Produk <span class="required">*</span>
-                </label>
+                <div class="row mb-3">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <label class="form-label">Foto Produk Hijab</label>
+                        <div class="border rounded-4 d-flex flex-column align-items-center justify-content-center p-3 text-center"
+                             style="height: 190px; background: var(--rose-tint); border-color: var(--rose-border) !important; overflow: hidden;">
+                            <img id="previewGambar" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+                            <div id="placeholderGambar" style="color: var(--text-muted); font-size: 12px;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28" class="mb-2">
+                                    <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                                <div>Belum ada foto</div>
+                                <div style="font-size: 10px;">JPG / PNG / WEBP (maks 2MB)</div>
+                            </div>
+                        </div>
+                        <input type="file" name="gambar" id="inputGambar" class="form-control form-control-sm mt-2" accept="image/*" onchange="previewFoto(event)">
+                    </div>
 
-                <input
-                    type="text"
-                    name="nama_produk"
-                    id="nama_produk"
-                    class="form-control"
-                    value="{{ old('nama_produk') }}"
-                    placeholder="Contoh: Kopi Susu"
-                    required
-                >
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-7 mb-3">
+                                <label class="form-label">Nama Produk Hijab</label>
+                                <input type="text" name="nama_produk" class="form-control" placeholder="Contoh: Noura Pashmina Silk" value="{{ old('nama_produk') }}" required>
+                            </div>
+                            <div class="col-md-5 mb-3">
+                                <label class="form-label">Kategori</label>
+                                <select name="kategori" class="form-select" required>
+                                    @foreach(['Syari', 'Pashmina'] as $kat)
+                                        <option value="{{ $kat }}" {{ old('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                        </div>
 
-                <div class="form-hint">
-                    Masukkan nama produk yang mudah dikenali pelanggan.
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Warna / Varian</label>
+                                <input type="text" name="warna" class="form-control" placeholder="Contoh: Dusty Pink" value="{{ old('warna') }}">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Harga Jual (Rp)</label>
+                                <input type="number" name="harga" class="form-control" min="0" value="{{ old('harga', 65000) }}" required>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Stok Awal (pcs)</label>
+                                <input type="number" name="stok" class="form-control" min="0" value="{{ old('stok', 20) }}" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label">Deskripsi Produk</label>
+                            <textarea name="deskripsi" class="form-control" rows="2" placeholder="Deskripsi bahan, ukuran, dan keunggulan produk...">{{ old('deskripsi') }}</textarea>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- DESKRIPSI -->
-            <div class="form-section">
-                <label for="deskripsi" class="form-label">
-                    Deskripsi Produk
-                </label>
-
-                <textarea
-                    name="deskripsi"
-                    id="deskripsi"
-                    class="form-control"
-                    rows="4"
-                    placeholder="Ceritakan sedikit tentang produk ini..."
-                >{{ old('deskripsi') }}</textarea>
-
-                <div class="form-hint">
-                    Deskripsi bersifat opsional. Kamu bisa mengosongkannya jika belum diperlukan.
+                <div class="row align-items-center mb-4 pt-2 border-top" style="border-color: var(--rose-border) !important;">
+                    <div class="col-md-6 mt-2">
+                        <label class="form-label">Status Produk</label>
+                        <select name="aktif" class="form-select" required>
+                            <option value="1" selected>Aktif (Tampil di Etalase)</option>
+                            <option value="0">Nonaktif (Sembunyikan)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 pt-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="best_seller" value="1" id="bestSeller" {{ old('best_seller') ? 'checked' : '' }}>
+                            <label class="form-check-label fw-bold" for="bestSeller" style="font-size: 13px;">
+                                Tandai sebagai Best Seller
+                            </label>
+                        </div>
+                    </div>
                 </div>
-            </div>
 
-            <!-- STATUS -->
-            <div class="form-section mb-0">
-                <label for="aktif" class="form-label">
-                    Status Produk <span class="required">*</span>
-                </label>
+                <button type="submit" class="btn-indigo">Simpan Produk</button>
+            </form>
+        </div>
+    </main>
+</div>
 
-                <select
-                    name="aktif"
-                    id="aktif"
-                    class="form-select"
-                    required
-                >
-                    <option value="1"
-                        {{ old('aktif', '1') == '1' ? 'selected' : '' }}>
-                        Aktif
-                    </option>
-
-                    <option value="0"
-                        {{ old('aktif') == '0' ? 'selected' : '' }}>
-                        Nonaktif
-                    </option>
-                </select>
-
-                <div class="status-info">
-                    <span>💡</span>
-                    <p>
-                        <strong>Aktif:</strong> Produk dapat dipilih pelanggan
-                        ketika mengirimkan komentar.<br>
-                        <strong>Nonaktif:</strong> Produk tidak ditampilkan
-                        dalam pilihan pelanggan.
-                    </p>
-                </div>
-            </div>
-
-            <!-- ACTION BUTTON -->
-            <div class="form-actions">
-
-                <a href="{{ route('produk.index') }}" class="btn-cancel">
-                    ← Batal
-                </a>
-
-                <button type="submit" class="btn-save">
-                    ✓ Simpan Produk
-                </button>
-
-            </div>
-
-        </form>
-
-    </section>
-
-    <footer>
-        © {{ date('Y') }} Komena · Dengar. Pahami. Tumbuh. 💜
-    </footer>
-
-</main>
+<script>
+    function previewFoto(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const img = document.getElementById('previewGambar');
+        const placeholder = document.getElementById('placeholderGambar');
+        img.src = URL.createObjectURL(file);
+        img.style.display = 'block';
+        placeholder.style.display = 'none';
+    }
+</script>
 
 </body>
 </html>
