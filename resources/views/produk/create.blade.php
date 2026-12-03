@@ -27,7 +27,7 @@
             </div>
         @endif
 
-        <div class="clean-card" style="max-width: 780px;">
+        <div class="clean-card">
             <form action="{{ route('produk.store') }}" method="POST" enctype="multipart/form-data">
                 @csrf
 
@@ -36,7 +36,7 @@
                         <label class="form-label">Foto Produk Hijab</label>
                         <div class="border rounded-4 d-flex flex-column align-items-center justify-content-center p-3 text-center"
                              style="height: 190px; background: var(--rose-tint); border-color: var(--rose-border) !important; overflow: hidden;">
-                            <img id="previewGambar" src="" alt="Preview" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+                            <img id="previewGambar" src="" alt="Preview" onclick="bukaModalFotoVarian(this.src)" title="Klik untuk melihat detail foto" style="display: none; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; cursor: zoom-in;">
                             <div id="placeholderGambar" style="color: var(--text-muted); font-size: 12px;">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="28" height="28" class="mb-2">
                                     <rect x="3" y="3" width="18" height="18" rx="2"></rect>
@@ -59,7 +59,7 @@
                             <div class="col-md-5 mb-3">
                                 <label class="form-label">Kategori</label>
                                 <select name="kategori" class="form-select" required>
-                                    @foreach(['Syari', 'Pashmina'] as $kat)
+                                    @foreach($kategoris->pluck('nama') as $kat)
                                         <option value="{{ $kat }}" {{ old('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                                     @endforeach
                                 </select>
@@ -106,7 +106,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-indigo">Simpan Produk</button>
+                @include('produk.partials.varians-form')
+
+                <div class="mt-4">
+                    <button type="submit" class="btn-indigo">Simpan Produk</button>
+                </div>
             </form>
         </div>
     </main>

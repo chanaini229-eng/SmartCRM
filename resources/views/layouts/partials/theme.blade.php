@@ -4,34 +4,34 @@
 
 <style>
     :root {
-        --rose-primary: #D5A6B1;
-        --rose-dark: #BA8492;
-        --rose-soft: #F6ECEF;
-        --rose-tint: #FBF6F7;
-        --rose-border: #EEDFE3;
-        --maroon: #7A2E3A;
-        --maroon-hover: #62222C;
-        --cream: #FAF6F3;
+        --rose-primary: #1C1917;
+        --rose-dark: #0F0E0D;
+        --rose-soft: #F4F1EC;
+        --rose-tint: #FAF9F7;
+        --rose-border: #EAE6E1;
+        --maroon: #1C1917;
+        --maroon-hover: #332E2B;
+        --cream: #FAF9F7;
         --mint-accent: #16A34A;
         --mint-soft: #DCFCE7;
         --amber-accent: #D97706;
         --amber-soft: #FEF3C7;
-        --rose-accent: #E11D48;
-        --rose-badge: #FFE4E6;
-        --text-main: #3D2E32;
-        --text-muted: #8C7A7E;
-        --card-shadow: 0 10px 28px rgba(122, 46, 58, 0.06);
-        --card-shadow-hover: 0 14px 34px rgba(122, 46, 58, 0.11);
+        --rose-accent: #B91C1C;
+        --rose-badge: #FEE2E2;
+        --text-main: #1C1917;
+        --text-muted: #78716C;
+        --card-shadow: 0 2px 12px rgba(28, 25, 23, 0.03);
+        --card-shadow-hover: 0 8px 24px rgba(28, 25, 23, 0.06);
 
         /* Alias kompatibilitas untuk view yang sudah ada */
-        --indigo-primary: #7A2E3A;
-        --indigo-dark: #5C212B;
-        --indigo-hover: #62222C;
-        --lavender-soft: #F6ECEF;
-        --lavender-tint: #FBF6F7;
-        --lavender-border: #EEDFE3;
-        --cyan-accent: #D5A6B1;
-        --cyan-soft: #F6ECEF;
+        --indigo-primary: #1C1917;
+        --indigo-dark: #0F0E0D;
+        --indigo-hover: #332E2B;
+        --lavender-soft: #F4F1EC;
+        --lavender-tint: #FAF9F7;
+        --lavender-border: #EAE6E1;
+        --cyan-accent: #A8A29E;
+        --cyan-soft: #F4F1EC;
     }
 
     * { box-sizing: border-box; }
@@ -41,8 +41,8 @@
         min-height: 100vh;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         color: var(--text-main);
-        background: linear-gradient(135deg, #F8EFF1 0%, #FAF6F3 50%, #F2E4E8 100%);
-        padding: 14px 20px;
+        background: #FAF9F7;
+        padding: 16px 20px;
     }
 
     a { text-decoration: none; }
@@ -50,10 +50,10 @@
     .app-shell {
         max-width: 1420px;
         margin: 0 auto;
-        min-height: calc(100vh - 28px);
+        min-height: calc(100vh - 32px);
         background: #FFFFFF;
-        border-radius: 28px;
-        box-shadow: 0 24px 60px rgba(122, 46, 58, 0.1);
+        border-radius: 14px;
+        box-shadow: 0 4px 24px rgba(28, 25, 23, 0.04);
         display: flex;
         position: relative;
         overflow: visible;
@@ -61,21 +61,21 @@
         border: 1px solid var(--rose-border);
     }
 
-    /* FLOATING PILL SIDEBAR GAYA LOZY (Maroon & Dusty Rose) */
+    /* FLOATING SIDEBAR GAYA DAISSY (Minimalist Charcoal & Warm Sand) */
     .floating-sidebar {
         position: fixed;
         left: max(14px, calc((100vw - 1420px) / 2 - 20px));
         top: 50%;
         transform: translateY(-50%);
-        width: 66px;
-        background: linear-gradient(180deg, #8B3B48 0%, #6D2632 100%);
-        border-radius: 36px;
-        padding: 16px 9px;
+        width: 62px;
+        background: #1C1917;
+        border-radius: 18px;
+        padding: 16px 8px;
         display: flex;
         flex-direction: column;
         align-items: center;
         gap: 7px;
-        box-shadow: 0 18px 40px rgba(109, 38, 50, 0.35);
+        box-shadow: 0 12px 32px rgba(28, 25, 23, 0.18);
         z-index: 1050;
     }
 

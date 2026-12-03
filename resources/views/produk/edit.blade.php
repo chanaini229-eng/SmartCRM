@@ -27,7 +27,7 @@
             </div>
         @endif
 
-        <div class="clean-card" style="max-width: 780px;">
+        <div class="clean-card">
             <form action="{{ route('produk.update', $produk->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
@@ -40,7 +40,9 @@
                             <img id="previewGambar"
                                  src="{{ $produk->gambar ? asset($produk->gambar) : '' }}"
                                  alt="Preview"
-                                 style="display: {{ $produk->gambar ? 'block' : 'none' }}; width: 100%; height: 100%; object-fit: cover; border-radius: 10px;">
+                                 onclick="bukaModalFotoVarian(this.src)"
+                                 title="Klik untuk melihat detail foto"
+                                 style="display: {{ $produk->gambar ? 'block' : 'none' }}; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; cursor: zoom-in;">
                             <div id="placeholderGambar" style="display: {{ $produk->gambar ? 'none' : 'block' }}; color: var(--text-muted); font-size: 12px;">
                                 Belum ada foto
                             </div>
@@ -57,7 +59,7 @@
                             <div class="col-md-5 mb-3">
                                 <label class="form-label">Kategori</label>
                                 <select name="kategori" class="form-select" required>
-                                    @foreach(['Syari', 'Pashmina'] as $kat)
+                                    @foreach($kategoris->pluck('nama') as $kat)
                                         <option value="{{ $kat }}" {{ old('kategori', $produk->kategori) === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                                     @endforeach
                                 </select>
@@ -104,7 +106,11 @@
                     </div>
                 </div>
 
-                <button type="submit" class="btn-indigo">Simpan Perubahan</button>
+                @include('produk.partials.varians-form')
+
+                <div class="mt-4">
+                    <button type="submit" class="btn-indigo">Simpan Perubahan</button>
+                </div>
             </form>
         </div>
     </main>

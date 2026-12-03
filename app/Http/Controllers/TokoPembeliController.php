@@ -37,7 +37,7 @@ class TokoPembeliController extends Controller
                 });
             }
 
-            $produks = $query->latest()->get();
+            $produks = $query->with('varians')->latest()->get();
         }
 
         $keranjang = session('keranjang', []);
@@ -51,6 +51,17 @@ class TokoPembeliController extends Controller
             'keranjang',
             'totalItemKeranjang'
         ));
+    }
+
+    public function detail(Produk $produk)
+    {
+        abort_unless($produk->aktif, 404);
+        $produk->load('varians', 'bisnis');
+        $bisnis = $produk->bisnis;
+        $keranjang = session('keranjang', []);
+        $totalItemKeranjang = array_sum(array_column($keranjang, 'jumlah'));
+
+        return view('toko.detail', compact('produk', 'bisnis', 'keranjang', 'totalItemKeranjang'));
     }
 
     public function tambahKeranjang(Request $request, $id)
@@ -73,12 +84,17 @@ class TokoPembeliController extends Controller
             'id' => $produk->id,
             'nama' => $produk->nama_produk,
             'kategori' => $produk->kategori,
-            'warna' => $produk->warna,
+            'warna' => $request->input('warna', $produk->warna),
+            'ukuran' => $request->input('ukuran'),
             'harga' => (float) $produk->harga,
             'jumlah' => $qtySaatIni + $qty,
         ];
 
         session(['keranjang' => $keranjang]);
+
+        if ($request->boolean('beli_sekarang')) {
+            return redirect()->route('toko.etalase')->with('open_cart', true);
+        }
 
         return back()->with('success', '"' . $produk->nama_produk . '" ditambahkan ke tas belanja.');
     }
@@ -125,10 +141,27 @@ class TokoPembeliController extends Controller
         $detailPembayaran = $validated['detail_pembayaran']
             ?: ($validated['metode_pembayaran'] === 'Cash' ? 'Tunai / Bayar di Toko (COD)' : 'QRIS / Transfer Bank');
 
+        $buktiPath = null;
+        if ($validated['metode_pembayaran'] === 'Cashless' && !$request->hasFile('bukti_pembayaran')) {
+            return back()->with('error', 'Silakan upload bukti transfer/pembayaran terlebih dahulu sebelum checkout.');
+        }
+
+        if ($request->hasFile('bukti_pembayaran')) {
+            $request->validate(['bukti_pembayaran' => 'image|mimes:jpg,jpeg,png,webp|max:2048']);
+            $file = $request->file('bukti_pembayaran');
+            $namaFile = time() . '_bukti_' . Str::random(6) . '.' . $file->getClientOriginalExtension();
+            $tujuan = public_path('uploads/bukti');
+            if (!is_dir($tujuan)) {
+                mkdir($tujuan, 0755, true);
+            }
+            $file->move($tujuan, $namaFile);
+            $buktiPath = 'uploads/bukti/' . $namaFile;
+        }
+
         $transaksiDibuat = null;
 
         try {
-            $transaksiDibuat = DB::transaction(function () use ($itemsCheckout, $user, $bisnis, $validated, $detailPembayaran) {
+            $transaksiDibuat = DB::transaction(function () use ($itemsCheckout, $user, $bisnis, $validated, $detailPembayaran, $request, $buktiPath) {
                 $totalBelanja = 0;
 
                 foreach ($itemsCheckout as $item) {
@@ -139,16 +172,26 @@ class TokoPembeliController extends Controller
                     $totalBelanja += $produk->harga * $item['jumlah'];
                 }
 
-                $poinBaru = (int) floor($totalBelanja / 10000);
+                $poinTerpakai = 0;
+                $diskonPoin = 0;
+                if ($request->boolean('gunakan_poin') && $user->poin_loyalitas > 0) {
+                    $poinTerpakai = min((int) $user->poin_loyalitas, (int) floor($totalBelanja / 1000));
+                    $diskonPoin = $poinTerpakai * 1000;
+                }
+
+                $totalAkhir = max(0, $totalBelanja - $diskonPoin);
+                $poinBaru = (int) floor($totalAkhir / 10000);
                 $kode = 'INV-' . now()->format('Ymd') . '-' . strtoupper(Str::random(4));
+                $detailFinal = $detailPembayaran . ($diskonPoin > 0 ? ' | Diskon ' . $poinTerpakai . ' Poin (-Rp ' . number_format($diskonPoin, 0, ',', '.') . ')' : '');
 
                 $transaksi = Transaksi::create([
                     'bisnis_id' => $bisnis->id,
                     'pembeli_id' => $user->id,
                     'kode_transaksi' => $kode,
                     'metode_pembayaran' => $validated['metode_pembayaran'],
-                    'detail_pembayaran' => $detailPembayaran,
-                    'total_harga' => $totalBelanja,
+                    'detail_pembayaran' => $detailFinal,
+                    'bukti_pembayaran' => $buktiPath,
+                    'total_harga' => $totalAkhir,
                     'poin_didapat' => $poinBaru,
                     'status' => 'Lunas',
                 ]);
@@ -174,6 +217,10 @@ class TokoPembeliController extends Controller
                         'metode_pembayaran' => $validated['metode_pembayaran'] . ' (' . $detailPembayaran . ')',
                         'catatan' => 'Checkout Struk ' . $kode,
                     ]);
+                }
+
+                if ($poinTerpakai > 0) {
+                    $user->decrement('poin_loyalitas', $poinTerpakai);
                 }
 
                 if ($poinBaru > 0) {

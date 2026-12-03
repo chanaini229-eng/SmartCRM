@@ -90,7 +90,12 @@
                                     @endif
                                 </td>
                                 <td>
-                                    <span class="badge-pill indigo">{{ number_format($cust->poin_loyalitas) }} Poin</span>
+                                    <form action="{{ route('pelanggan.poin.update', $cust->id) }}" method="POST" class="d-flex align-items-center gap-1">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="number" name="poin_loyalitas" value="{{ $cust->poin_loyalitas }}" min="0" class="form-control form-control-sm" style="width: 78px;" required>
+                                        <button type="submit" class="btn btn-sm btn-outline-dark" style="font-size: 11px; white-space: nowrap;">Simpan</button>
+                                    </form>
                                 </td>
                                 <td class="fw-bold">{{ $cust->pembelian_count }} transaksi</td>
                                 <td class="fw-bold" style="color: var(--maroon);">

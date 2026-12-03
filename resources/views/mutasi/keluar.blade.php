@@ -83,9 +83,19 @@
                                 </td>
                                 <td>
                                     @if($item->transaksi)
-                                        <a href="{{ route('pembeli.struk', $item->transaksi->kode_transaksi) }}" target="_blank" class="badge-pill indigo">
-                                            {{ $item->transaksi->kode_transaksi }}
-                                        </a>
+                                        <div class="d-flex flex-column gap-1 align-items-start">
+                                            <a href="{{ route('pembeli.struk', $item->transaksi->kode_transaksi) }}" target="_blank" class="badge-pill indigo">
+                                                {{ $item->transaksi->kode_transaksi }}
+                                            </a>
+                                            @if($item->transaksi->bukti_pembayaran)
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-dark rounded-3 py-0 px-2"
+                                                        style="font-size: 11px;"
+                                                        onclick="bukaModalBukti('{{ asset($item->transaksi->bukti_pembayaran) }}')">
+                                                    Lihat Bukti TF
+                                                </button>
+                                            @endif
+                                        </div>
                                     @else
                                         <span class="text-muted small">-</span>
                                     @endif
@@ -113,5 +123,16 @@
     </main>
 </div>
 
+<div id="modalBuktiTf" onclick="this.style.display='none'" style="display: none; position: fixed; inset: 0; background: rgba(28, 25, 23, 0.78); z-index: 2000; align-items: center; justify-content: center; padding: 24px; cursor: zoom-out;">
+    <img id="modalBuktiTfImg" src="" alt="Bukti Transfer" style="max-width: 90vw; max-height: 88vh; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,0.4); object-fit: contain; background: #fff;">
+</div>
+
+<script>
+    function bukaModalBukti(src) {
+        if (!src) return;
+        document.getElementById('modalBuktiTfImg').src = src;
+        document.getElementById('modalBuktiTf').style.display = 'flex';
+    }
+</script>
 </body>
 </html>

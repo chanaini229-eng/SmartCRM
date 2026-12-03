@@ -11,9 +11,11 @@ use App\Http\Controllers\MutasiBarangController;
 use App\Http\Controllers\TokoPembeliController;
 use App\Http\Controllers\PengaturanTokoController;
 
-// Halaman utama -> Etalase Toko Hijab (gaya Lozy)
+// Halaman utama -> Etalase Toko Hijab (gaya Daissy)
 Route::get('/', [TokoPembeliController::class, 'etalase'])
     ->name('toko.etalase');
+Route::get('/produk-detail/{produk}', [TokoPembeliController::class, 'detail'])
+    ->name('toko.detail');
 
 // Keranjang Belanja (Publik & Pembeli)
 Route::post('/keranjang/tambah/{id}', [TokoPembeliController::class, 'tambahKeranjang'])
@@ -65,10 +67,17 @@ Route::middleware(['auth', 'role:penjual'])->group(function () {
 
     // CRUD produk hijab
     Route::resource('produk', ProdukController::class)->except(['show']);
+    Route::post('/kategori', [ProdukController::class, 'storeKategori'])->name('kategori.store');
+    Route::delete('/kategori/{kategori}', [ProdukController::class, 'destroyKategori'])->name('kategori.destroy');
+    Route::post('/ukuran', [ProdukController::class, 'storeUkuran'])->name('ukuran.store');
+    Route::put('/ukuran/{ukuran}', [ProdukController::class, 'updateUkuran'])->name('ukuran.update');
+    Route::delete('/ukuran/{ukuran}', [ProdukController::class, 'destroyUkuran'])->name('ukuran.destroy');
 
     // Pelanggan terdaftar
     Route::get('/pelanggan', [PelangganController::class, 'index'])
         ->name('pelanggan.index');
+    Route::put('/pelanggan/{user}/poin', [PelangganController::class, 'updatePoin'])
+        ->name('pelanggan.poin.update');
 
     // Kelola Nama & Profil Toko
     Route::get('/pengaturan-toko', [PengaturanTokoController::class, 'edit'])

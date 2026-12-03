@@ -12,15 +12,15 @@
 
     <style>
         :root {
-            --rose-header: #D5A6B1;
-            --rose-dark: #BA8492;
-            --rose-soft: #F6ECEF;
-            --maroon: #7A2E3A;
-            --maroon-hover: #62222C;
-            --cream: #FAF6F3;
-            --text-main: #3D2E32;
-            --text-muted: #8C7A7E;
-            --border-soft: #EEDFE3;
+            --rose-header: #FFFFFF;
+            --rose-dark: #F4F1EC;
+            --rose-soft: #FAF9F7;
+            --maroon: #1C1917;
+            --maroon-hover: #332E2B;
+            --cream: #FAF9F7;
+            --text-main: #1C1917;
+            --text-muted: #78716C;
+            --border-soft: #EAE6E1;
         }
 
         * { box-sizing: border-box; }
@@ -34,24 +34,24 @@
 
         a { text-decoration: none; }
 
-        /* TOP ANNOUNCEMENT BAR (persis seperti foto Lozy) */
+        /* TOP ANNOUNCEMENT BAR (Minimalist Daissy style) */
         .top-announcement {
-            background: #FFFFFF;
-            color: var(--text-muted);
+            background: #1C1917;
+            color: #FAF9F7;
             font-size: 11px;
-            letter-spacing: 1.5px;
+            letter-spacing: 1.8px;
             text-transform: uppercase;
             text-align: center;
             padding: 9px 16px;
-            border-bottom: 1px solid #F3EAEB;
             font-weight: 500;
         }
 
-        /* HEADER DUSTY ROSE (persis seperti foto Lozy) */
+        /* HEADER MINIMALIS PUTIH & ELEGAN */
         .lozy-header {
-            background: var(--rose-header);
-            color: #FFFFFF;
+            background: #FFFFFF;
+            color: var(--text-main);
             padding: 20px 36px 16px;
+            border-bottom: 1px solid var(--border-soft);
         }
 
         .lozy-header-top {
@@ -64,10 +64,10 @@
 
         .lozy-brand {
             font-family: 'Cormorant Garamond', serif;
-            font-size: 32px;
-            font-weight: 700;
+            font-size: 30px;
+            font-weight: 600;
             letter-spacing: 6px;
-            color: #FFFFFF;
+            color: var(--text-main);
             text-transform: uppercase;
             grid-column: 2;
             text-align: center;
@@ -82,7 +82,7 @@
         }
 
         .header-icon-btn {
-            color: #FFFFFF;
+            color: var(--text-main);
             background: transparent;
             border: none;
             display: inline-flex;
@@ -96,8 +96,8 @@
         }
 
         .header-icon-btn:hover {
-            opacity: 0.85;
-            color: #FFFFFF;
+            opacity: 0.7;
+            color: var(--text-main);
         }
 
         .cart-badge {
@@ -126,7 +126,7 @@
         }
 
         .lozy-nav a {
-            color: rgba(255, 255, 255, 0.92);
+            color: var(--text-muted);
             font-size: 11.5px;
             font-weight: 600;
             letter-spacing: 1.5px;
@@ -138,14 +138,14 @@
 
         .lozy-nav a:hover,
         .lozy-nav a.active {
-            color: #FFFFFF;
-            border-bottom-color: #FFFFFF;
+            color: var(--text-main);
+            border-bottom-color: var(--text-main);
         }
 
-        /* HERO BANNER (gaya blush rose & cream lembut pada foto) */
+        /* HERO BANNER (Minimalist Daissy style) */
         .hero-banner {
-            background: linear-gradient(125deg, #F5DDE1 0%, #FAF0EE 45%, #E7C9CF 100%);
-            min-height: 410px;
+            background: linear-gradient(125deg, #FAF9F7 0%, #F4F1EC 55%, #EAE6E1 100%);
+            min-height: 380px;
             display: flex;
             align-items: center;
             position: relative;
@@ -383,14 +383,38 @@
         </div>
     </div>
 
-    <nav class="lozy-nav">
+    <nav class="lozy-nav align-items-center">
         <a href="{{ route('toko.etalase', ['kategori' => 'Semua']) }}" class="{{ $kategori === 'Semua' ? 'active' : '' }}">Semua</a>
         <a href="{{ route('toko.etalase', ['kategori' => 'Best Seller']) }}" class="{{ $kategori === 'Best Seller' ? 'active' : '' }}">Best Seller</a>
-        <a href="{{ route('toko.etalase', ['kategori' => 'Syari']) }}" class="{{ $kategori === 'Syari' ? 'active' : '' }}">Syari</a>
-        <a href="{{ route('toko.etalase', ['kategori' => 'Pashmina']) }}" class="{{ $kategori === 'Pashmina' ? 'active' : '' }}">Pashmina</a>
+        @php
+            $daftarKategoriNav = $bisnis
+                ? \App\Models\Kategori::where('bisnis_id', $bisnis->id)->orderBy('nama')->pluck('nama')
+                : collect(['Syari', 'Pashmina']);
+            if ($daftarKategoriNav->isEmpty()) {
+                $daftarKategoriNav = collect(['Syari', 'Pashmina']);
+            }
+            $isKoleksiActive = !in_array($kategori, ['Semua', 'Best Seller']);
+        @endphp
+        <div class="dropdown d-inline-flex align-items-center">
+            <a href="#" class="dropdown-toggle d-inline-flex align-items-center gap-1 {{ $isKoleksiActive ? 'active' : '' }}" data-bs-toggle="dropdown" aria-expanded="false">
+                {{ $isKoleksiActive ? 'Koleksi: ' . $kategori : 'Koleksi' }}
+            </a>
+            <ul class="dropdown-menu shadow-sm border" style="border-color: var(--border-soft) !important; border-radius: 8px; min-width: 180px;">
+                @foreach($daftarKategoriNav as $katNav)
+                    <li>
+                        <a class="dropdown-item py-2 {{ $kategori === $katNav ? 'fw-bold' : '' }}"
+                           style="font-size: 12px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-main); border-bottom: none;"
+                           href="{{ route('toko.etalase', ['kategori' => $katNav]) }}">
+                            {{ $katNav }}
+                        </a>
+                    </li>
+                @endforeach
+            </ul>
+        </div>
     </nav>
 </header>
 
+@if($kategori === 'Semua' && empty($search))
 <!-- HERO BANNER -->
 <section class="hero-banner">
     <div class="hero-inner">
@@ -404,6 +428,7 @@
         </div>
     </div>
 </section>
+@endif
 
 <!-- NOTIFIKASI -->
 <div class="container mt-4" style="max-width: 1260px;">
@@ -421,19 +446,6 @@
 
 <!-- KATALOG PRODUK HIJAB -->
 <section class="catalog-section" id="katalog">
-    <h2 class="section-heading">Koleksi {{ $kategori === 'Semua' ? 'Terbaru' : $kategori }}</h2>
-    <p class="text-center mb-4" style="font-size: 13px; color: var(--text-muted);">
-        Pilihan bahan premium yang lembut, ringan, dan nyaman dikenakan sepanjang hari
-    </p>
-
-    <form method="GET" action="{{ route('toko.etalase') }}" class="d-flex justify-content-center mb-5">
-        <input type="hidden" name="kategori" value="{{ $kategori }}">
-        <div class="input-group" style="max-width: 420px;">
-            <input type="text" name="search" value="{{ $search }}" class="form-control" placeholder="Cari nama hijab atau warna..." style="border-color: var(--border-soft);">
-            <button class="btn-maroon" type="submit" style="border-radius: 0 8px 8px 0;">Cari</button>
-        </div>
-    </form>
-
     <div class="row g-4">
         @forelse($produks as $produk)
             <div class="col-6 col-md-4 col-lg-3">
@@ -446,24 +458,36 @@
                         @endif
 
                         @if($produk->gambar)
-                            <img src="{{ asset($produk->gambar) }}" alt="{{ $produk->nama_produk }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            <a href="{{ route('toko.detail', $produk) }}" style="display: block; width: 100%; height: 100%;">
+                                <img src="{{ asset($produk->gambar) }}" alt="{{ $produk->nama_produk }}" style="width: 100%; height: 100%; object-fit: cover;">
+                            </a>
                         @else
-                            <div style="font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--maroon); text-align: center;">
-                                {{ $produk->nama_produk }}
-                            </div>
-                            @if($produk->warna)
-                                <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; letter-spacing: 0.5px;">
-                                    Warna: {{ $produk->warna }}
+                            <a href="{{ route('toko.detail', $produk) }}" style="display: block; text-align: center;">
+                                <div style="font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 700; color: var(--maroon); text-align: center;">
+                                    {{ $produk->nama_produk }}
                                 </div>
-                            @endif
+                                @if($produk->warna)
+                                    <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; letter-spacing: 0.5px;">
+                                        Warna: {{ $produk->warna }}
+                                    </div>
+                                @endif
+                            </a>
                         @endif
                     </div>
 
                     <div class="product-body">
                         <div>
-                            <div style="font-size: 15px; font-weight: 700; color: var(--text-main);">
+                            @if($produk->varians && $produk->varians->count() > 0)
+                                <div class="d-flex flex-wrap gap-1 mb-2">
+                                    @foreach($produk->varians->unique('warna') as $v)
+                                        <span title="{{ $v->warna }}{{ $v->stok <= 0 ? ' (Habis)' : '' }}"
+                                              style="width: 13px; height: 13px; border-radius: 50%; background: {{ $v->kode_warna }}; border: 1px solid rgba(0,0,0,0.18); display: inline-block; {{ $v->stok <= 0 ? 'opacity: 0.35;' : '' }}"></span>
+                                    @endforeach
+                                </div>
+                            @endif
+                            <a href="{{ route('toko.detail', $produk) }}" style="font-size: 15px; font-weight: 700; color: var(--text-main); display: block;">
                                 {{ $produk->nama_produk }}
-                            </div>
+                            </a>
                             <div style="font-size: 12px; color: var(--text-muted); margin: 4px 0 10px;">
                                 {{ \Illuminate\Support\Str::limit($produk->deskripsi ?? 'Hijab bahan premium nyaman dipakai.', 55) }}
                             </div>
@@ -479,14 +503,31 @@
                                 </span>
                             </div>
 
-                            <form action="{{ route('toko.keranjang.tambah', $produk->id) }}" method="POST">
+                            <form action="{{ route('toko.keranjang.tambah', $produk->id) }}" method="POST" class="d-flex gap-2">
                                 @csrf
                                 <button type="submit"
-                                        class="btn-maroon w-100 justify-content-center"
-                                        style="padding: 10px; font-size: 11px;"
+                                        class="btn btn-outline-dark flex-fill"
+                                        style="padding: 9px 6px; font-size: 11px; font-weight: 700; border-radius: 6px;"
                                         {{ $produk->stok < 1 ? 'disabled' : '' }}>
-                                    {{ $produk->stok > 0 ? '+ Tas Belanja' : 'Stok Habis' }}
+                                    {{ $produk->stok > 0 ? '+ Tas' : 'Habis' }}
                                 </button>
+                                @if($produk->stok > 0)
+                                    @if($produk->varians && $produk->varians->count() > 0)
+                                        <a href="{{ route('toko.detail', $produk) }}"
+                                           class="btn-maroon flex-fill justify-content-center"
+                                           style="padding: 9px 6px; font-size: 11px; border-radius: 6px;">
+                                            Beli Sekarang
+                                        </a>
+                                    @else
+                                        <button type="submit"
+                                                name="beli_sekarang"
+                                                value="1"
+                                                class="btn-maroon flex-fill justify-content-center"
+                                                style="padding: 9px 6px; font-size: 11px; border-radius: 6px;">
+                                            Beli Sekarang
+                                        </button>
+                                    @endif
+                                @endif
                             </form>
                         </div>
                     </div>
@@ -602,8 +643,29 @@
             @if(!empty($keranjang))
                 <div class="modal-footer border-0 pt-0 px-4 pb-4 d-block">
                     @auth
-                        <form id="formCheckout" action="{{ route('toko.checkout') }}" method="POST" class="w-100">
+                        <form id="formCheckout" action="{{ route('toko.checkout') }}" method="POST" enctype="multipart/form-data" class="w-100">
                             @csrf
+
+                            @if(auth()->user()->poin_loyalitas > 0)
+                                <label class="d-flex align-items-center gap-2 p-3 mb-2 rounded-3 border" style="background: #FAF9F7; border-color: var(--border-soft) !important; cursor: pointer;">
+                                    <input type="checkbox" name="gunakan_poin" id="cbGunakanPoin" value="1" data-poin="{{ auth()->user()->poin_loyalitas }}" onchange="hitungTotalTerpilih()">
+                                    <span style="font-size: 12.5px;">
+                                        <strong>Tukar {{ number_format(auth()->user()->poin_loyalitas) }} Poin</strong>
+                                        menjadi diskon s/d <strong>Rp {{ number_format(auth()->user()->poin_loyalitas * 1000, 0, ',', '.') }}</strong>
+                                        <span class="text-muted">(1 Poin = Rp 1.000)</span>
+                                    </span>
+                                </label>
+                                <div id="ringkasanDiskonPoin" class="p-2 px-3 mb-3 rounded-3 border" style="display: none; background: #FFFFFF; border-color: var(--border-soft) !important; font-size: 12.5px;">
+                                    <div class="d-flex justify-content-between text-success mb-1">
+                                        <span>Diskon Tukar Poin</span>
+                                        <strong id="teksDiskonPoin">-Rp 0</strong>
+                                    </div>
+                                    <div class="d-flex justify-content-between fw-bold" style="color: var(--text-main);">
+                                        <span>Total Setelah Diskon</span>
+                                        <span id="teksTotalSetelahDiskon">Rp 0</span>
+                                    </div>
+                                </div>
+                            @endif
 
                             <div class="mb-3 p-3 rounded-3" style="background: var(--cream); border: 1px solid var(--border-soft);">
                                 <label class="fw-bold d-block mb-2" style="font-size: 12px; color: var(--text-main);">
@@ -633,16 +695,28 @@
                                 </div>
 
                                 <div id="opsiCashless" style="display: none;">
-                                    <select id="selectCashless" class="form-select form-select-sm mb-2" disabled>
+                                    <select id="selectCashless" class="form-select form-select-sm mb-2" onchange="updateCashlessInfo(this.value)" disabled>
                                         <option value="QRIS">QRIS</option>
                                         <option value="Transfer Bank">Transfer Bank</option>
-                                        <option value="E-Wallet (GoPay / OVO / Dana / ShopeePay)">E-Wallet (GoPay / OVO / Dana)</option>
+                                        <option value="E-Wallet (GoPay / OVO / DANA / ShopeePay)">E-Wallet (GoPay / OVO / DANA / ShopeePay)</option>
                                     </select>
-                                    @if($bisnis && $bisnis->info_pembayaran_cashless)
-                                        <div class="p-2 bg-white rounded-2 border" style="font-size: 11px; color: var(--maroon);">
-                                            <strong>Info Pembayaran:</strong> {{ $bisnis->info_pembayaran_cashless }}
+                                    <div id="infoQrisBox" class="p-2 bg-white rounded-2 border text-center mb-2" style="font-size: 11px;">
+                                        <div class="fw-bold mb-1">Scan QRIS — {{ $bisnis->nama_bisnis ?? 'Toko Hijab' }}</div>
+                                        <div class="d-inline-block p-2 border rounded-2 bg-light">
+                                            <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#1C1917" stroke-width="1.5">
+                                                <rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect>
+                                                <rect x="3" y="14" width="7" height="7"></rect><path d="M14 14h3v3h-3zM19 14h2v2h-2zM14 19h2v2h-2zM18 18h3v3h-3z"></path>
+                                            </svg>
                                         </div>
-                                    @endif
+                                        <div class="text-muted mt-1">{{ $bisnis->info_pembayaran_cashless ?: 'Tunjukkan bukti scan QRIS saat konfirmasi.' }}</div>
+                                    </div>
+                                    <div id="infoCashlessUmum" class="p-2 bg-white rounded-2 border" style="font-size: 11px; color: var(--maroon); display: none;">
+                                        <strong>Info Pembayaran:</strong> {{ $bisnis->info_pembayaran_cashless ?: 'Silakan lakukan pembayaran sesuai metode yang dipilih.' }}
+                                    </div>
+                                    <div class="mt-2">
+                                        <label class="fw-bold d-block mb-1" style="font-size: 11px; color: var(--text-main);">Upload Bukti Transfer / Pembayaran</label>
+                                        <input type="file" name="bukti_pembayaran" id="inputBuktiPembayaran" accept="image/*" class="form-control form-control-sm">
+                                    </div>
                                 </div>
                             </div>
 
@@ -697,6 +771,21 @@
             tampilanTotal.innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(total);
         }
 
+        const cbPoin = document.getElementById('cbGunakanPoin');
+        const ringkasanPoin = document.getElementById('ringkasanDiskonPoin');
+        if (cbPoin && ringkasanPoin) {
+            if (cbPoin.checked && total > 0) {
+                const poin = parseInt(cbPoin.dataset.poin || '0', 10);
+                const maksDiskon = Math.min(poin * 1000, total);
+                const totalAkhir = Math.max(0, total - maksDiskon);
+                document.getElementById('teksDiskonPoin').innerText = '-Rp ' + new Intl.NumberFormat('id-ID').format(maksDiskon);
+                document.getElementById('teksTotalSetelahDiskon').innerText = 'Rp ' + new Intl.NumberFormat('id-ID').format(totalAkhir);
+                ringkasanPoin.style.display = 'block';
+            } else {
+                ringkasanPoin.style.display = 'none';
+            }
+        }
+
         const btn = document.getElementById('btnSubmitCheckout');
         if (btn) {
             if (countTerpilih === 0) {
@@ -716,6 +805,7 @@
         const cashlessBox = document.getElementById('opsiCashless');
         const selCash = document.getElementById('selectCash');
         const selCashless = document.getElementById('selectCashless');
+        const inputBukti = document.getElementById('inputBuktiPembayaran');
 
         if (metode === 'Cashless') {
             cashBox.style.display = 'none';
@@ -724,6 +814,8 @@
             selCash.disabled = true;
             selCashless.setAttribute('name', 'detail_pembayaran');
             selCashless.disabled = false;
+            if (inputBukti) inputBukti.required = true;
+            updateCashlessInfo(selCashless.value);
         } else {
             cashBox.style.display = 'block';
             cashlessBox.style.display = 'none';
@@ -731,8 +823,31 @@
             selCashless.disabled = true;
             selCash.setAttribute('name', 'detail_pembayaran');
             selCash.disabled = false;
+            if (inputBukti) inputBukti.required = false;
         }
     }
+
+    function updateCashlessInfo(val) {
+        const qrisBox = document.getElementById('infoQrisBox');
+        const umumBox = document.getElementById('infoCashlessUmum');
+        if (!qrisBox || !umumBox) return;
+        if (val === 'QRIS') {
+            qrisBox.style.display = 'block';
+            umumBox.style.display = 'none';
+        } else {
+            qrisBox.style.display = 'none';
+            umumBox.style.display = 'block';
+        }
+    }
+
+    @if(session('open_cart'))
+        document.addEventListener('DOMContentLoaded', function () {
+            const modalEl = document.getElementById('modalKeranjang');
+            if (modalEl) {
+                new bootstrap.Modal(modalEl).show();
+            }
+        });
+    @endif
 </script>
 </body>
 </html>

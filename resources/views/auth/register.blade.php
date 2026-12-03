@@ -12,14 +12,14 @@
 
     <style>
         :root {
-            --rose-bar: #D5A6B1;
-            --rose-soft: #F3E5E8;
-            --maroon: #7A2E3A;
-            --maroon-hover: #62222C;
-            --cream: #FAF6F3;
-            --text-main: #3D2E32;
-            --text-muted: #8C7A7E;
-            --border-soft: #ECDDE1;
+            --rose-bar: #1C1917;
+            --rose-soft: #F4F1EC;
+            --maroon: #1C1917;
+            --maroon-hover: #332E2B;
+            --cream: #FAF9F7;
+            --text-main: #1C1917;
+            --text-muted: #78716C;
+            --border-soft: #EAE6E1;
         }
 
         * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
             margin: 0;
             min-height: 100vh;
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background: linear-gradient(135deg, #F8F1F2 0%, #FAF6F3 50%, #F1E3E6 100%);
+            background: #FAF9F7;
             color: var(--text-main);
             display: flex;
             align-items: center;
@@ -42,14 +42,14 @@
             display: grid;
             grid-template-columns: 0.95fr 1.05fr;
             background: #FFFFFF;
-            border-radius: 24px;
+            border-radius: 14px;
             overflow: hidden;
-            box-shadow: 0 24px 60px rgba(122, 46, 58, 0.1);
+            box-shadow: 0 8px 30px rgba(28, 25, 23, 0.06);
             border: 1px solid var(--border-soft);
         }
 
         .brand-panel {
-            background: linear-gradient(155deg, #D5A6B1 0%, #C48B99 55%, #7A2E3A 100%);
+            background: #1C1917;
             color: #FFFFFF;
             padding: 48px 40px;
             display: flex;

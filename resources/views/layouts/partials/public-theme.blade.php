@@ -4,21 +4,21 @@
 
 <style>
     :root {
-        --indigo-primary: #7A2E3A;
-        --indigo-dark: #5C212B;
-        --indigo-hover: #62222C;
-        --lavender-soft: #F6ECEF;
-        --lavender-tint: #FBF6F7;
-        --lavender-border: #EEDFE3;
-        --cyan-accent: #D5A6B1;
+        --indigo-primary: #1C1917;
+        --indigo-dark: #0F0E0D;
+        --indigo-hover: #332E2B;
+        --lavender-soft: #F4F1EC;
+        --lavender-tint: #FAF9F7;
+        --lavender-border: #EAE6E1;
+        --cyan-accent: #A8A29E;
         --mint-accent: #16A34A;
         --mint-soft: #DCFCE7;
         --amber-accent: #D97706;
         --amber-soft: #FEF3C7;
-        --rose-accent: #E11D48;
-        --rose-soft: #FFE4E6;
-        --text-main: #3D2E32;
-        --text-muted: #8C7A7E;
+        --rose-accent: #B91C1C;
+        --rose-soft: #FEE2E2;
+        --text-main: #1C1917;
+        --text-muted: #78716C;
     }
 
     * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
         min-height: 100vh;
         font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
         color: var(--text-main);
-        background: linear-gradient(135deg, #F8EFF1 0%, #FAF6F3 50%, #F2E4E8 100%);
+        background: #FAF9F7;
         padding: 24px 16px;
     }
 
@@ -36,14 +36,14 @@
 
     .public-card {
         background: #FFFFFF;
-        border-radius: 24px;
+        border-radius: 12px;
         overflow: hidden;
-        box-shadow: 0 24px 60px rgba(122, 46, 58, 0.1);
+        box-shadow: 0 4px 24px rgba(28, 25, 23, 0.04);
         border: 1px solid var(--lavender-border);
     }
 
     .public-header {
-        background: linear-gradient(145deg, #D5A6B1 0%, #7A2E3A 100%);
+        background: #1C1917;
         color: #FFFFFF;
         padding: 28px 30px;
         position: relative;

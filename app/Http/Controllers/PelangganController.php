@@ -39,4 +39,19 @@ class PelangganController extends Controller
             'pelangganDenganWa'
         ));
     }
+
+    public function updatePoin(Request $request, User $user)
+    {
+        abort_unless($user->role === 'pembeli', 404);
+
+        $data = $request->validate([
+            'poin_loyalitas' => 'required|integer|min:0',
+        ]);
+
+        $user->update(['poin_loyalitas' => $data['poin_loyalitas']]);
+
+        return redirect()
+            ->back()
+            ->with('success', 'Poin loyalty untuk ' . $user->name . ' berhasil diperbarui menjadi ' . $data['poin_loyalitas'] . ' Poin.');
+    }
 }

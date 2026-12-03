@@ -47,4 +47,9 @@ class Produk extends Model
     {
         return $this->hasMany(MutasiBarang::class);
     }
+
+    public function varians(): HasMany
+    {
+        return $this->hasMany(ProdukVarian::class);
+    }
 }

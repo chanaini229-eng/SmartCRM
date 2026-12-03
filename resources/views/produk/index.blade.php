@@ -20,6 +20,8 @@
             </div>
 
             <div class="d-flex gap-2">
+                <button type="button" class="btn-soft" data-bs-toggle="modal" data-bs-target="#modalKategori">+ Tambah Kategori</button>
+                <button type="button" class="btn-soft" data-bs-toggle="modal" data-bs-target="#modalUkuran">Kelola Ukuran</button>
                 <a href="{{ route('mutasi.masuk') }}" class="btn-soft">+ Restock Barang</a>
                 <a href="{{ route('produk.create') }}" class="btn-indigo">+ Tambah Produk</a>
             </div>
@@ -58,7 +60,7 @@
                 <div class="col-md-3">
                     <select name="kategori" class="form-select" onchange="this.form.submit()">
                         <option value="Semua">Semua Kategori</option>
-                        @foreach(['Syari', 'Pashmina'] as $kat)
+                        @foreach($kategoris->pluck('nama') as $kat)
                             <option value="{{ $kat }}" {{ request('kategori') === $kat ? 'selected' : '' }}>{{ $kat }}</option>
                         @endforeach
                     </select>
@@ -148,5 +150,75 @@
     </main>
 </div>
 
+<div class="modal fade" id="modalKategori" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+            <div class="modal-header border-bottom" style="border-color: var(--rose-border);">
+                <h5 class="modal-title fw-bold" style="font-size: 16px;">Kelola Kategori Produk</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form action="{{ route('kategori.store') }}" method="POST" class="d-flex gap-2 mb-4">
+                    @csrf
+                    <input type="text" name="nama" class="form-control" placeholder="Nama kategori baru (mis. Khimar, Bergo)" required maxlength="60">
+                    <button type="submit" class="btn-indigo" style="white-space: nowrap;">+ Tambah</button>
+                </form>
+
+                <div class="small text-muted fw-semibold mb-2">Daftar Kategori Saat Ini</div>
+                <div class="d-flex flex-column gap-2">
+                    @foreach($kategoris as $kat)
+                        <div class="d-flex align-items-center justify-content-between px-3 py-2 rounded-3" style="background: var(--cream); border: 1px solid var(--rose-border);">
+                            <span class="fw-medium" style="font-size: 13.5px;">{{ $kat->nama }}</span>
+                            <form action="{{ route('kategori.destroy', $kat) }}" method="POST" onsubmit="return confirm('Hapus kategori {{ $kat->nama }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent" style="font-size: 12px;">Hapus</button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalUkuran" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+            <div class="modal-header border-bottom" style="border-color: var(--rose-border);">
+                <h5 class="modal-title fw-bold" style="font-size: 16px;">Kelola Ukuran Produk</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form action="{{ route('ukuran.store') }}" method="POST" class="d-flex gap-2 mb-4">
+                    @csrf
+                    <input type="text" name="nama" class="form-control" placeholder="Nama ukuran baru (mis. S, M, L, XL, All Size)" required maxlength="30">
+                    <button type="submit" class="btn-indigo" style="white-space: nowrap;">+ Tambah</button>
+                </form>
+
+                <div class="small text-muted fw-semibold mb-2">Daftar Ukuran Saat Ini</div>
+                <div class="d-flex flex-column gap-2">
+                    @foreach($ukurans as $uk)
+                        <div class="d-flex align-items-center justify-content-between gap-2 px-3 py-2 rounded-3" style="background: var(--cream); border: 1px solid var(--rose-border);">
+                            <form action="{{ route('ukuran.update', $uk) }}" method="POST" class="d-flex align-items-center gap-2 flex-grow-1">
+                                @csrf
+                                @method('PUT')
+                                <input type="text" name="nama" value="{{ $uk->nama }}" class="form-control form-control-sm" style="max-width: 150px;" required maxlength="30">
+                                <button type="submit" class="btn btn-sm btn-outline-dark" style="font-size: 11.5px;">Simpan</button>
+                            </form>
+                            <form action="{{ route('ukuran.destroy', $uk) }}" method="POST" onsubmit="return confirm('Hapus ukuran {{ $uk->nama }}?')">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-sm text-danger p-0 border-0 bg-transparent" style="font-size: 12px;">Hapus</button>
+                            </form>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

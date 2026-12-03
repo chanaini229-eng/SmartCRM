@@ -16,6 +16,7 @@ class Transaksi extends Model
         'kode_transaksi',
         'metode_pembayaran',
         'detail_pembayaran',
+        'bukti_pembayaran',
         'total_harga',
         'poin_didapat',
         'status',
