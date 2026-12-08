@@ -594,23 +594,59 @@
                     @php
                         $subtotal = $item['harga'] * $item['jumlah'];
                         $grandTotal += $subtotal;
+                        $produkItem = $produkMap[$item['id']] ?? null;
+                        $varianList = collect();
+                        if ($produkItem && $produkItem->varians->isNotEmpty()) {
+                            $varianList = $produkItem->varians->pluck('nama_varian');
+                        } elseif ($produkItem && $produkItem->warna) {
+                            $varianList = collect([$produkItem->warna]);
+                        }
                     @endphp
-                    <div class="d-flex justify-content-between align-items-center py-2 border-bottom gap-2">
-                        <div class="d-flex align-items-center gap-3">
+                    <div class="d-flex justify-content-between align-items-start py-3 border-bottom gap-2 flex-wrap">
+                        <div class="d-flex align-items-start gap-3">
                             <input type="checkbox"
                                    form="formCheckout"
                                    name="item_dipilih[]"
                                    value="{{ $item['id'] }}"
                                    data-subtotal="{{ $subtotal }}"
-                                   class="form-check-input mt-0 checkbox-item-keranjang"
+                                   class="form-check-input mt-1 checkbox-item-keranjang"
                                    checked
                                    onchange="hitungTotalTerpilih()"
                                    style="cursor: pointer;">
                             <div>
                                 <div class="fw-bold" style="font-size: 14px;">{{ $item['nama'] }}</div>
-                                <small class="text-muted">
-                                    {{ $item['jumlah'] }} pcs × Rp {{ number_format($item['harga'], 0, ',', '.') }}
+                                <small class="text-muted d-block mb-2">
+                                    Rp {{ number_format($item['harga'], 0, ',', '.') }} / pcs
                                 </small>
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <div class="d-inline-flex align-items-center border rounded-3 overflow-hidden">
+                                        <form action="{{ route('toko.keranjang.update', $item['id']) }}" method="POST" class="m-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="aksi" value="kurang">
+                                            <button type="submit" class="btn btn-sm btn-light border-0 px-2 py-1">-</button>
+                                        </form>
+                                        <span class="px-2 fw-semibold" style="font-size: 13px;">{{ $item['jumlah'] }}</span>
+                                        <form action="{{ route('toko.keranjang.update', $item['id']) }}" method="POST" class="m-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="aksi" value="tambah">
+                                            <button type="submit" class="btn btn-sm btn-light border-0 px-2 py-1">+</button>
+                                        </form>
+                                    </div>
+
+                                    @if($varianList->isNotEmpty())
+                                        <form action="{{ route('toko.keranjang.update', $item['id']) }}" method="POST" class="m-0">
+                                            @csrf
+                                            @method('PATCH')
+                                            <select name="warna" class="form-select form-select-sm" onchange="this.form.submit()" style="width: auto; font-size: 12px;">
+                                                @foreach($varianList as $v)
+                                                    <option value="{{ $v }}" {{ ($item['warna'] ?? '') === $v ? 'selected' : '' }}>{{ $v }}</option>
+                                                @endforeach
+                                            </select>
+                                        </form>
+                                    @endif
+                                </div>
                             </div>
                         </div>
                         <div class="d-flex align-items-center gap-3 flex-shrink-0">
@@ -849,5 +885,93 @@
         });
     @endif
 </script>
+<!-- AI CHATBOT ASISTEN BELANJA -->
+<button type="button" id="btnToggleChatAi"
+        class="btn shadow-lg rounded-pill px-3 py-2 fw-semibold"
+        style="position: fixed; bottom: 24px; right: 24px; z-index: 1050; background: var(--maroon); color: #fff; font-size: 13px;">
+    Asisten Belanja AI
+</button>
+
+<div id="boxChatAi" class="card shadow-lg border-0 rounded-4 overflow-hidden"
+     style="position: fixed; bottom: 76px; right: 24px; width: 330px; max-width: calc(100vw - 32px); z-index: 1050; display: none;">
+    <div class="card-header d-flex justify-content-between align-items-center py-2 px-3" style="background: var(--maroon); color: #fff;">
+        <span class="fw-bold" style="font-size: 13px;">Asisten Belanja AI - T&amp;A</span>
+        <button type="button" id="btnCloseChatAi" class="btn-close btn-close-white btn-sm" aria-label="Tutup"></button>
+    </div>
+    <div id="chatMessagesAi" class="card-body p-3 d-flex flex-column gap-2" style="height: 260px; overflow-y: auto; background: #faf7f5; font-size: 13px;">
+        <div class="p-2 rounded-3 bg-white border align-self-start" style="max-width: 85%;">
+            Halo! Ada yang bisa saya bantu seputar pilihan hijab, harga, atau stok kami?
+        </div>
+    </div>
+    <div class="card-footer bg-white p-2 border-top">
+        <form id="formChatAi" class="d-flex gap-2">
+            <input type="text" id="inputChatAi" class="form-control form-control-sm" placeholder="Tanya produk atau stok..." autocomplete="off">
+            <button type="submit" id="btnKirimChatAi" class="btn btn-sm px-3" style="background: var(--maroon); color: #fff;">Kirim</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const btnToggle = document.getElementById('btnToggleChatAi');
+        const btnClose = document.getElementById('btnCloseChatAi');
+        const box = document.getElementById('boxChatAi');
+        const form = document.getElementById('formChatAi');
+        const input = document.getElementById('inputChatAi');
+        const messages = document.getElementById('chatMessagesAi');
+        const btnKirim = document.getElementById('btnKirimChatAi');
+
+        if (!btnToggle || !box) return;
+
+        btnToggle.addEventListener('click', () => {
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+            if (box.style.display === 'block') input.focus();
+        });
+        btnClose.addEventListener('click', () => box.style.display = 'none');
+
+        function appendMsg(text, isUser) {
+            const div = document.createElement('div');
+            div.className = isUser
+                ? 'p-2 rounded-3 text-white align-self-end'
+                : 'p-2 rounded-3 bg-white border align-self-start';
+            div.style.maxWidth = '85%';
+            if (isUser) div.style.background = 'var(--maroon)';
+            div.textContent = text;
+            messages.appendChild(div);
+            messages.scrollTop = messages.scrollHeight;
+            return div;
+        }
+
+        form.addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const pesan = input.value.trim();
+            if (!pesan) return;
+
+            appendMsg(pesan, true);
+            input.value = '';
+            btnKirim.disabled = true;
+            const loading = appendMsg('Mengetik...', false);
+
+            try {
+                const res = await fetch('{{ route('toko.asisten') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                    },
+                    body: JSON.stringify({ pesan })
+                });
+                const data = await res.json();
+                loading.textContent = data.jawaban || 'Maaf, coba tanyakan lagi.';
+            } catch (err) {
+                loading.textContent = 'Terjadi kesalahan koneksi.';
+            } finally {
+                btnKirim.disabled = false;
+            }
+        });
+    });
+</script>
+
 </body>
 </html>

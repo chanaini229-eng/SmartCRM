@@ -14,12 +14,17 @@ use App\Http\Controllers\PengaturanTokoController;
 // Halaman utama -> Etalase Toko Hijab (gaya Daissy)
 Route::get('/', [TokoPembeliController::class, 'etalase'])
     ->name('toko.etalase');
+Route::post('/asisten-belanja', [TokoPembeliController::class, 'asistenBelanja'])
+    ->name('toko.asisten');
 Route::get('/produk-detail/{produk}', [TokoPembeliController::class, 'detail'])
     ->name('toko.detail');
 
 // Keranjang Belanja (Publik & Pembeli)
 Route::post('/keranjang/tambah/{id}', [TokoPembeliController::class, 'tambahKeranjang'])
     ->name('toko.keranjang.tambah');
+
+Route::patch('/keranjang/update/{id}', [TokoPembeliController::class, 'updateKeranjang'])
+    ->name('toko.keranjang.update');
 
 Route::delete('/keranjang/hapus/{id}', [TokoPembeliController::class, 'hapusKeranjang'])
     ->name('toko.keranjang.hapus');
@@ -67,6 +72,7 @@ Route::middleware(['auth', 'role:penjual'])->group(function () {
 
     // CRUD produk hijab
     Route::resource('produk', ProdukController::class)->except(['show']);
+Route::post('/produk/generate-deskripsi', [ProdukController::class, 'generateDeskripsi'])->name('produk.generate-deskripsi');
     Route::post('/kategori', [ProdukController::class, 'storeKategori'])->name('kategori.store');
     Route::delete('/kategori/{kategori}', [ProdukController::class, 'destroyKategori'])->name('kategori.destroy');
     Route::post('/ukuran', [ProdukController::class, 'storeUkuran'])->name('ukuran.store');
