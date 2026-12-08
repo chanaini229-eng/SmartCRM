@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Bisnis;
 use App\Models\Produk;
 use App\Models\Transaksi;
+use App\Models\Ukuran;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -42,6 +44,8 @@ class TokoPembeliController extends Controller
 
         $keranjang = session('keranjang', []);
         $totalItemKeranjang = array_sum(array_column($keranjang, 'jumlah'));
+        $ukurans = $bisnis ? Ukuran::where('bisnis_id', $bisnis->id)->pluck('nama') : collect();
+        $produkMap = $bisnis ? $bisnis->produks()->with('varians')->get()->keyBy('id') : collect();
 
         return view('toko.etalase', compact(
             'bisnis',
@@ -49,7 +53,9 @@ class TokoPembeliController extends Controller
             'kategori',
             'search',
             'keranjang',
-            'totalItemKeranjang'
+            'totalItemKeranjang',
+            'ukurans',
+            'produkMap'
         ));
     }
 
@@ -97,6 +103,45 @@ class TokoPembeliController extends Controller
         }
 
         return back()->with('success', '"' . $produk->nama_produk . '" ditambahkan ke tas belanja.');
+    }
+
+    public function updateKeranjang(Request $request, $id)
+    {
+        $keranjang = session('keranjang', []);
+        if (!isset($keranjang[$id])) {
+            return back()->with('open_cart', true);
+        }
+
+        $produk = Produk::find($id);
+        $aksi = $request->input('aksi');
+
+        if ($aksi === 'tambah') {
+            $newQty = $keranjang[$id]['jumlah'] + 1;
+            if ($produk && $newQty > $produk->stok) {
+                return back()->with('error', 'Jumlah melebihi stok tersedia (' . $produk->stok . ' pcs).')->with('open_cart', true);
+            }
+            $keranjang[$id]['jumlah'] = $newQty;
+        } elseif ($aksi === 'kurang') {
+            $newQty = $keranjang[$id]['jumlah'] - 1;
+            if ($newQty <= 0) {
+                unset($keranjang[$id]);
+            } else {
+                $keranjang[$id]['jumlah'] = $newQty;
+            }
+        }
+
+        if (isset($keranjang[$id])) {
+            if ($request->has('warna')) {
+                $keranjang[$id]['warna'] = $request->input('warna');
+            }
+            if ($request->has('ukuran')) {
+                $keranjang[$id]['ukuran'] = $request->input('ukuran');
+            }
+        }
+
+        session(['keranjang' => $keranjang]);
+
+        return back()->with('open_cart', true);
     }
 
     public function hapusKeranjang($id)
@@ -278,5 +323,79 @@ class TokoPembeliController extends Controller
             'totalBelanja',
             'totalItem'
         ));
+    }
+
+    public function asistenBelanja(Request $request)
+    {
+        $pesan = trim($request->input('pesan', ''));
+        if ($pesan === '') {
+            return response()->json(['jawaban' => 'Silakan tulis pertanyaan Anda seputar produk atau stok kami.']);
+        }
+
+        $bisnis = Bisnis::first();
+        $produks = $bisnis
+            ? $bisnis->produks()->where('aktif', true)->with('varians')->get()
+            : collect();
+
+        $katalog = $produks->map(function ($p) {
+            $varian = $p->varians->pluck('warna')->filter()->implode(', ');
+            return "- {$p->nama_produk} (Kategori: {$p->kategori}, Harga: Rp " . number_format($p->harga, 0, ',', '.') . ", Stok: {$p->stok} pcs" . ($varian ? ", Varian: {$varian}" : '') . ")";
+        })->implode("\n");
+
+        $apiKey = env('GEMINI_API_KEY');
+        $jawaban = null;
+
+        if ($apiKey) {
+            try {
+                $prompt = "Kamu adalah Asisten Belanja AI yang ramah dan membantu untuk toko hijab T&A. Jawab pertanyaan pelanggan dengan singkat, jelas, dan sopan dalam Bahasa Indonesia (tanpa emoji) berdasarkan daftar produk berikut:\n{$katalog}\n\nPertanyaan pelanggan: {$pesan}";
+                $res = Http::timeout(15)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={$apiKey}",
+                    [
+                        'contents' => [
+                            ['parts' => [['text' => $prompt]]],
+                        ],
+                    ]
+                );
+
+                if ($res->successful()) {
+                    $jawaban = trim($res->json('candidates.0.content.parts.0.text', ''));
+                }
+            } catch (\Throwable $e) {
+                $jawaban = null;
+            }
+        }
+
+        if (!$jawaban) {
+            $lower = mb_strtolower($pesan);
+            $cocok = $produks->filter(function ($p) use ($lower) {
+                return str_contains($lower, mb_strtolower($p->kategori))
+                    || str_contains($lower, mb_strtolower($p->nama_produk));
+            });
+
+            if ($cocok->isEmpty()) {
+                $cocok = $produks->where('best_seller', true);
+            }
+            if ($cocok->isEmpty()) {
+                $cocok = $produks->take(3);
+            }
+
+            $daftar = $cocok->take(3)->map(function ($p) {
+                $varian = $p->varians->pluck('warna')->filter()->implode(', ');
+                return "{$p->nama_produk} (Rp " . number_format($p->harga, 0, ',', '.') . ($varian ? ", warna: {$varian}" : '') . ")";
+            })->implode('; ');
+
+            if (str_contains($lower, 'lebaran') || str_contains($lower, 'acara') || str_contains($lower, 'rekomendasi')) {
+                $jawaban = "Untuk acara spesial seperti Lebaran, kami rekomendasikan: {$daftar}. Bahannya nyaman dan tampilannya elegan. Silakan klik Tambah ke Tas untuk memilih varian warnanya!";
+            } elseif (str_contains($lower, 'harga') || str_contains($lower, 'murah')) {
+                $termurah = $produks->sortBy('harga')->first();
+                $jawaban = $termurah
+                    ? "Pilihan paling terjangkau kami saat ini adalah {$termurah->nama_produk} dengan harga Rp " . number_format($termurah->harga, 0, ',', '.') . " (stok {$termurah->stok} pcs)."
+                    : "Silakan cek katalog kami untuk melihat daftar harga terbaru.";
+            } else {
+                $jawaban = "Kami punya beberapa pilihan menarik untuk Anda: {$daftar}. Silakan pilih produk favorit Anda di etalase!";
+            }
+        }
+
+        return response()->json(['jawaban' => $jawaban]);
     }
 }
